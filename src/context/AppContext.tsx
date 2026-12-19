@@ -3,7 +3,7 @@ import { DAYS_KA, ROMAN_PERIODS } from '../data/seedData';
 import { findAllScheduleConflicts } from '../engine/conflicts';
 import { generateSubstitutionsForAbsence } from '../engine/substitutionEngine';
 import { createTimetableRepository } from '../repositories/TimetableRepository';
-import { apiFetch, getAuthHeaders, getAuthToken, setAuthToken } from '../services/apiClient';
+import { apiFetch, buildApiUrl, getAuthHeaders, getAuthToken, setAuthToken } from '../services/apiClient';
 import { notificationSender } from '../services/notificationService';
 import {
   Absence,
@@ -473,7 +473,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const room = dataset.rooms.find((r) => r.id === top.proposed_room_id);
 
         try {
-          const res = await fetch('/api/ai/explain-substitution', {
+          const res = await fetch(buildApiUrl('/api/ai/explain-substitution'), {
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify({

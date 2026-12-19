@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, MessageSquareText, Send } from 'lucide-react';
 import { DAYS_KA, ROMAN_PERIODS } from '../data/seedData';
 import { useApp } from '../context/AppContext';
-import { getAuthHeaders } from '../services/apiClient';
+import { buildApiUrl, getAuthHeaders } from '../services/apiClient';
 import { parseGeorgianCommand, ParsedGeorgianCommand } from '../engine/georgianCommandParser';
 import { GlossyIconBadge } from './DesignPrimitives';
 
@@ -55,7 +55,7 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
         const p = dataset.profiles.find((pr) => pr.id === t.profile_id);
         return p?.full_name ?? '';
       });
-      const res = await fetch('/api/ai/parse-command', {
+      const res = await fetch(buildApiUrl('/api/ai/parse-command'), {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({ message: query, teacherNames }),

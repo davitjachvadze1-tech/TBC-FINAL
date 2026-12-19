@@ -22,12 +22,21 @@ export function getAuthHeaders(extra?: HeadersInit): HeadersInit {
   return headers;
 }
 
+// Optional external API base URL (e.g. Render URL when frontend is hosted on Vercel)
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+export function buildApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return API_BASE ? `${API_BASE}${normalizedPath}` : normalizedPath;
+}
+
 export async function apiFetch<T = unknown>(
   url: string,
   options: RequestInit = {},
 ): Promise<{ ok: boolean; status: number; data?: T; error?: string; pending?: boolean }> {
   try {
-    const res = await fetch(url, {
+    const res = await fetch(buildApiUrl(url), {
       ...options,
       headers: getAuthHeaders(options.headers),
     });

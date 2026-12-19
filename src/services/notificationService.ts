@@ -1,5 +1,5 @@
 import { NotificationChannel, NotificationItem, Role } from '../types/timetable';
-import { getAuthHeaders } from './apiClient';
+import { buildApiUrl, getAuthHeaders } from './apiClient';
 
 export interface NotificationSender {
   send(params: {
@@ -21,7 +21,7 @@ export class HybridNotificationSender implements NotificationSender {
     let status: NotificationItem['status'] = 'sent';
 
     try {
-      const res = await fetch('/api/notifications/dispatch', {
+      const res = await fetch(buildApiUrl('/api/notifications/dispatch'), {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
