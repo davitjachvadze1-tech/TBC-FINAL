@@ -1,0 +1,6 @@
+{
+  "name": "ჭკვიანი ცხრილი",
+  "description": "სასკოლო ცხრილის მართვის სისტემა: ავტომატური ჩანაცვლებები, ოთახების განაწილება და რეალურ დროში შეტყობინებები.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
