@@ -6,16 +6,18 @@
 
 # ჭკვიანი ცხრილი (Smart Timetable)
 
-ფინალური პროექტი **TBC TechSchool x GeoLab**-ის Full Stack Development კურსისთვის.
+ფინალური პროექტი **TBC TechSchool x GeoLab**-ის კურსისთვის **„Full Stack დეველოპმენტი ხელოვნური ინტელექტის დახმარებით“**.
+ავტორი: **დავით ჯაჭვაძე**
 
 ეს არის სასკოლო ცხრილის მართვის Full-Stack ვებ-აპლიკაცია, რომელიც ეხმარება სკოლის სასწავლო ნაწილს კვირის ცხრილის შედგენაში, გადაფარვების (კონფლიქტების) პრევენციაში და მასწავლებლის გაცდენისას შემცვლელის სწრაფად მოძიებაში.
 
 - თიბისის განათლება: https://tbceducation.ge
+- Front-End (Vercel): https://smarttimetable1.vercel.app/
 - Back-End API (Render): https://tbc-final-72bi.onrender.com
 - API სტატუსი (Health Check): https://tbc-final-72bi.onrender.com/api/health
 - GitHub Repository: https://github.com/davitjachvadze1-tech/TBC-FINAL
 
-*(სერვერი `production` რეჟიმში ასევე არიგებს აპლიკაციის build-ს, ხოლო ცალკე Vercel Front-End-ზე განთავსებისას გამოიყენება `VITE_API_URL=https://tbc-final-72bi.onrender.com`.)*
+*(Front-End განთავსებულია Vercel-ზე და `VITE_API_URL=https://tbc-final-72bi.onrender.com`-ით უკავშირდება Render Back-End-ს.)*
 
 ---
 
