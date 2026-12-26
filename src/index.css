@@ -6,71 +6,89 @@
     --font-sans: 'Noto Sans Georgian', 'FiraGO', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Light Theme Tokens */
-    --bg-primary: #F7F6FB;
-    --bg-secondary: #EFEBF8;
+    /* Refined Light Mode Counterpart */
+    --bg-primary: #F5F3FC;
+    --bg-secondary: #ECE8FA;
     --bg-card: #FFFFFF;
-    --bg-card-hover: #FAF9FE;
+    --bg-card-hover: #FAF8FF;
     --accent-primary: #7C3AED;
-    --accent-secondary: #9333EA;
-    --text-primary: #141126;
-    --text-secondary: #5B5370;
-    --border-subtle: #E2DCF0;
-    --border-strong: #CEC4E4;
+    --accent-secondary: #A855F7;
+    --text-primary: #140D2A;
+    --text-secondary: #5B5175;
+    --border-subtle: #E1DAF2;
+    --border-strong: #C9BBE8;
   }
 
   html.dark {
-    /* Exact Dark SaaS Design Tokens */
-    --bg-primary: #0B0A14;
-    --bg-secondary: #141126;
-    --bg-card: #19152D;
-    --bg-card-hover: #211B3A;
+    /* Exact 2026 Premium Dark SaaS Palette */
+    --bg-primary: #090714;
+    --bg-secondary: #130D25;
+    --bg-card: #181130;
+    --bg-elevated: #21133D;
+    --bg-card-hover: #211744;
     --accent-primary: #8B5CF6;
     --accent-secondary: #A855F7;
     --text-primary: #F8F7FF;
-    --text-secondary: #A9A3BD;
-    --border-subtle: #302747;
-    --border-strong: #463868;
+    --text-secondary: #A89EC4;
+    --border-subtle: rgba(139, 92, 246, 0.22);
+    --border-strong: rgba(168, 85, 247, 0.42);
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100vw;
     min-height: 100vh;
     background-color: var(--bg-primary);
     color: var(--text-primary);
   }
+
+  /* Subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.28);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 85, 247, 0.48);
+  }
 }
 
-/* Controlled architectural canvas with subtle violet lighting (no excessive glow) */
+/* Deep cosmic obsidian & violet ambient canvas */
 .smart-canvas-bg {
   position: relative;
   background-color: var(--bg-primary);
-  background-image: radial-gradient(
-    ellipse 80% 50% at 50% -12%,
-    rgba(124, 58, 237, 0.08),
-    transparent 65%
-  );
+  background-image:
+    radial-gradient(ellipse 75% 45% at 20% -10%, rgba(124, 58, 237, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(168, 85, 247, 0.06), transparent 65%);
 }
 
 html.dark .smart-canvas-bg {
-  background-color: #0B0A14;
+  background-color: #090714;
   background-image:
-    radial-gradient(ellipse 72% 45% at 50% -14%, rgba(139, 92, 246, 0.16), transparent 62%),
-    radial-gradient(ellipse 46% 36% at 88% 18%, rgba(168, 85, 247, 0.08), transparent 65%);
+    radial-gradient(ellipse 72% 48% at 15% -12%, rgba(139, 92, 246, 0.2), transparent 60%),
+    radial-gradient(ellipse 56% 42% at 88% 8%, rgba(168, 85, 247, 0.14), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(33, 19, 61, 0.65), transparent 65%);
 }
 
-/* Subtle precision architectural grid */
+/* Delicate architectural grid overlay */
 .smart-canvas-grid {
   background-image:
-    linear-gradient(to right, rgba(48, 39, 71, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(48, 39, 71, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(124, 58, 237, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.055) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
@@ -78,67 +96,111 @@ html.dark .smart-canvas-bg {
 
 html.dark .smart-canvas-grid {
   background-image:
-    linear-gradient(to right, rgba(248, 247, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(248, 247, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(168, 85, 247, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Clean SaaS primary surface card (single elevation, hairline border) */
+/* Premium Glassmorphism Surface Card */
 .smart-card {
-  border-radius: 16px;
+  border-radius: 18px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 2px rgba(11, 10, 20, 0.04), 0 8px 24px rgba(11, 10, 20, 0.04);
-  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(19, 13, 37, 0.04), 0 12px 30px rgba(33, 19, 61, 0.05);
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.dark .smart-card {
-  background-color: #19152D;
-  border: 1px solid #302747;
+  background: linear-gradient(160deg, rgba(33, 19, 61, 0.72) 0%, rgba(19, 13, 37, 0.88) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(248, 247, 255, 0.04),
-    0 12px 32px rgba(5, 4, 12, 0.38);
+    inset 0 1px 0 rgba(248, 247, 255, 0.06),
+    0 14px 36px rgba(4, 2, 12, 0.48);
 }
 
-/* Elevated secondary surface (for inset toolbars & showcase frames) */
+html.dark .smart-card-hover:hover {
+  border-color: rgba(168, 85, 247, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 247, 255, 0.09),
+    0 16px 40px rgba(139, 92, 246, 0.14),
+    0 12px 30px rgba(4, 2, 12, 0.55);
+  transform: translateY(-2px);
+}
+
+.smart-card-hover:hover {
+  border-color: rgba(124, 58, 237, 0.45);
+  transform: translateY(-2px);
+}
+
+/* Elevated secondary inset surface */
 .smart-surface-secondary {
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
 }
 
-/* Primary accent button with controlled lighting */
+/* Glass Sidebar & Topbar */
+.saas-sidebar {
+  background-color: #FFFFFF;
+  border-right: 1px solid #E1DAF2;
+}
+
+html.dark .saas-sidebar {
+  background: linear-gradient(180deg, rgba(19, 13, 37, 0.96) 0%, rgba(9, 7, 20, 0.98) 100%);
+  border-right: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: 6px 0 32px rgba(4, 2, 12, 0.45);
+}
+
+.saas-topbar {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid #E1DAF2;
+}
+
+html.dark .saas-topbar {
+  background-color: rgba(9, 7, 20, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(139, 92, 246, 0.16);
+}
+
+/* Signature Primary Gradient Button */
 .smart-btn-primary {
-  background: linear-gradient(180deg, #9568F8 0%, #8B5CF6 100%);
+  background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
   color: #F8F7FF;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 6px 20px rgba(139, 92, 246, 0.26);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 24px rgba(139, 92, 246, 0.35);
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
               filter 160ms cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .smart-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 8px 26px rgba(139, 92, 246, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 30px rgba(168, 85, 247, 0.45);
 }
 
 .smart-btn-primary:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-/* Secondary crisp ghost/outline button */
+/* Secondary crisp glass/outline button */
 .smart-btn-secondary {
   background-color: var(--bg-card);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+              border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .smart-btn-secondary:hover:not(:disabled) {
@@ -146,19 +208,61 @@ html.dark .smart-card {
   border-color: var(--border-strong);
 }
 
-/* Clean gradient accent text for Georgian headlines (extra vertical breathing room prevents clipping) */
+/* Unified form input styling helper */
+.school-input {
+  background-color: #FFFFFF;
+  border: 1px solid #D9D0EE;
+  color: #140D2A;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.school-input:focus {
+  outline: none;
+  border-color: #7C3AED;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+}
+
+html.dark .school-input {
+  background-color: rgba(9, 7, 20, 0.72);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: #F8F7FF;
+}
+
+html.dark .school-input:focus {
+  background-color: rgba(19, 13, 37, 0.92);
+  border-color: #A855F7;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24);
+}
+
+/* Gradient accent headline text */
 .smart-gradient-text {
-  background: linear-gradient(95deg, #7C3AED 0%, #9333EA 60%, #A855F7 100%);
+  background: linear-gradient(95deg, #6D28D9 0%, #8B5CF6 55%, #A855F7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html.dark .smart-gradient-text {
-  background: linear-gradient(95deg, #C4B5FD 0%, #A855F7 52%, #8B5CF6 100%);
+  background: linear-gradient(95deg, #DDD6FE 0%, #A855F7 52%, #8B5CF6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Soft floating animation for 3D visual assets */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Seamless radial mask for dark 3D illustrations */
+.hero-3d-blend {
+  mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 56%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 56%, transparent 98%);
 }
 
 /* Subtle section hairline divider */
@@ -166,22 +270,31 @@ html.dark .smart-gradient-text {
   border-color: var(--border-subtle);
 }
 
-/* Legacy corner helpers mapped to invisible so existing portal markup stays clean */
-.halftone-corner-tl,
-.halftone-corner-br {
-  display: none;
-}
-
-/* Tabular figures for periods, times, scores */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle icon surface badge (replaces heavy glossy candy orbs) */
-.glossy-badge {
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 12px rgba(11, 10, 20, 0.24);
+/* Refined bottom accent borders for Bento & Portal cards */
+.card-accent-indigo {
+  border-bottom: 2px solid rgba(139, 92, 246, 0.7);
+}
+.card-accent-blue {
+  border-bottom: 2px solid rgba(59, 130, 246, 0.65);
+}
+.card-accent-emerald {
+  border-bottom: 2px solid rgba(16, 185, 129, 0.65);
+}
+.card-accent-amber {
+  border-bottom: 2px solid rgba(245, 158, 11, 0.65);
+}
+.card-accent-coral {
+  border-bottom: 2px solid rgba(244, 63, 94, 0.6);
+}
+.card-accent-cyan {
+  border-bottom: 2px solid rgba(6, 182, 212, 0.65);
+}
+.card-accent-violet {
+  border-bottom: 2px solid rgba(168, 85, 247, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -192,6 +305,9 @@ html.dark .smart-gradient-text {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .animate-float-slow {
+    animation: none !important;
   }
 }
 
@@ -222,6 +338,7 @@ html.dark .smart-gradient-text {
     border: 1px solid #cbd5e1 !important;
     color: #0f172a !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
   }
 
   table {

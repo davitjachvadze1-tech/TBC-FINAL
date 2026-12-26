@@ -394,7 +394,7 @@ export function createSeedData(): TimetableDataset {
       channel: 'push',
       recipient: 'ადმინისტრაცია (ეკატერინე მაისურაძე)',
       recipient_role: 'admin',
-      message: 'თამარ ლომიძემ დაარეგისტრირა გაცდენა ხუთშაბათს (I–II გაკვეთილები). AI-მ მოამზადა ჩანაცვლების ვარიანტები.',
+      message: 'თამარ ლომიძემ დაარეგისტრირა გაცდენა ხუთშაბათს (I–II გაკვეთილები). სისტემამ მოამზადა ჩანაცვლების ვარიანტები.',
       sent_at: '2026-12-04T09:16:00.000Z',
       status: 'sent',
       provider: 'mock',

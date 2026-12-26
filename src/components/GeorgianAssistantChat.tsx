@@ -126,7 +126,7 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
         date: new Date().toISOString().slice(0, 10),
         day: action.day,
         periods: action.periods,
-        reason: 'AI ასისტენტის მეშვეობით დაფიქსირებული გაცდენა',
+        reason: 'სწრაფი ბრძანებით დაფიქსირებული გაცდენა',
         autoApproveAbsence: true,
       });
 
@@ -159,10 +159,10 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
             <MessageSquareText className="w-4 h-4" />
           </GlossyIconBadge>
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-[#141126] dark:text-[#F8F7FF]">
               სწრაფი ბრძანებების ასისტენტი
             </h3>
-            <p className="text-xs text-slate-600 dark:text-[#B9A7E8]">
+            <p className="text-xs text-[#5B5370] dark:text-[#A9A3BD]">
               ადმინისტრატორი ცხრილს ჩვეულებრივი ენით მართავს
             </p>
           </div>
@@ -178,15 +178,15 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
             <div
               className={`max-w-[88%] rounded-2xl p-3.5 text-sm ${
                 msg.sender === 'user'
-                  ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white'
-                  : 'bg-white/75 dark:bg-[#13072C]/80 border border-violet-300/40 dark:border-violet-400/30 text-slate-800 dark:text-[#EDE9FE]'
+                  ? 'smart-btn-primary text-white'
+                  : 'bg-[#F5F3FC] dark:bg-[#0E091E]/85 border border-[#E1DAF2] dark:border-[#8B5CF6]/24 text-[#140D2A] dark:text-[#EDE9FE]'
               }`}
             >
               <p className="leading-relaxed">{msg.text}</p>
 
               {msg.pendingAction && !msg.executed && (
-                <div className="mt-3 pt-3 border-t border-violet-400/30 space-y-2">
-                  <div className="text-xs text-slate-600 dark:text-[#C4B5FD] space-y-0.5 tabular-nums">
+                <div className="mt-3 pt-3 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 space-y-2">
+                  <div className="text-xs text-[#5B5175] dark:text-[#A89EC4] space-y-0.5 tabular-nums">
                     <div>
                       პედაგოგი: <strong>{msg.pendingAction.teacher_name}</strong>
                     </div>
@@ -203,7 +203,7 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => handleConfirmAction(msg.id, msg.pendingAction!)}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-500 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-xl smart-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>დადასტურება და ჩანაცვლების ძებნა</span>
@@ -215,7 +215,7 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
                 <button
                   type="button"
                   onClick={onGoToSubstitutions}
-                  className="mt-2 text-xs font-semibold text-violet-700 dark:text-[#C4B5FD] underline cursor-pointer"
+                  className="mt-2 text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD] underline cursor-pointer"
                 >
                   გადასვლა დამტკიცების გვერდზე →
                 </button>
@@ -229,7 +229,7 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
       <button
         type="button"
         onClick={() => handleSend(samplePrompt)}
-        className="mb-3 text-left text-xs px-3 py-2 rounded-xl border border-violet-400/30 text-violet-800 dark:text-[#C4B5FD] hover:bg-violet-500/15 transition-colors cursor-pointer truncate"
+        className="mb-3 text-left text-xs px-3.5 py-2.5 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/24 bg-[#F5F3FC]/60 dark:bg-[#0E091E]/60 text-[#7C3AED] dark:text-[#C4B5FD] hover:bg-[#8B5CF6]/14 transition-colors cursor-pointer truncate"
       >
         მაგალითი: „{samplePrompt}“
       </button>
@@ -246,14 +246,14 @@ export const GeorgianAssistantChat: React.FC<GeorgianAssistantChatProps> = ({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="დაწერეთ ბრძანება ქართულად..."
-          aria-label="ბრძანება AI ასისტენტისთვის"
-          className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#13072C] border border-violet-300 dark:border-violet-400/40 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+          aria-label="ბრძანება ასისტენტისთვის"
+          className="flex-1 min-h-[44px] px-4 py-2 rounded-xl school-input text-sm"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
           aria-label="გაგზავნა"
-          className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 inline-flex items-center justify-center cursor-pointer"
+          className="min-h-[44px] min-w-[44px] px-4 rounded-xl smart-btn-primary font-semibold disabled:opacity-50 inline-flex items-center justify-center cursor-pointer"
         >
           <Send className="w-4 h-4" />
         </button>
