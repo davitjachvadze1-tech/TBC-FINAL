@@ -262,139 +262,6 @@ export const TbcLogoLink: React.FC<{ compact?: boolean }> = ({ compact = false }
   </a>
 );
 
-export const SmartSplashLoader: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      key="smart-splash"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.03 }}
-      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[100] smart-canvas-bg flex flex-col items-center justify-center p-6 overflow-hidden touch-none select-none overscroll-none"
-      role="status"
-      aria-live="polite"
-      aria-label="ჭკვიანი ცხრილი იტვირთება"
-    >
-      <div className="pointer-events-none absolute inset-0 smart-canvas-grid opacity-80" aria-hidden="true" />
-      <motion.div
-        className="pointer-events-none absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(124, 58, 237, 0.18) 45%, transparent 72%)',
-        }}
-        animate={prefersReducedMotion ? undefined : { scale: [0.92, 1.12, 0.92], opacity: [0.65, 1, 0.65] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center gap-5">
-        <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-          {/* Outer rotating violet orbit ring */}
-          <motion.div
-            className="absolute inset-0 rounded-full border-2 border-[#8B5CF6]/20 border-t-[#C084FC] border-r-[#8B5CF6]/65"
-            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
-            aria-hidden="true"
-          />
-          {/* Inner counter-rotating subtle ring */}
-          <motion.div
-            className="absolute inset-2.5 rounded-full border border-[#A855F7]/20 border-b-[#E879F9]/75"
-            animate={prefersReducedMotion ? undefined : { rotate: -360 }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
-            aria-hidden="true"
-          />
-
-          {/* Center animated 4-tile BrandLogoMark */}
-          <motion.svg
-            viewBox="0 0 36 36"
-            className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_10px_28px_rgba(139,92,246,0.58)]"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            initial={{ scale: 0.72, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="splashBrandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#C084FC" />
-                <stop offset="52%" stopColor="#8B5CF6" />
-                <stop offset="100%" stopColor="#5B21B6" />
-              </linearGradient>
-            </defs>
-            <rect width="36" height="36" rx="11" fill="url(#splashBrandGrad)" />
-            <motion.rect
-              x="8"
-              y="9"
-              width="9"
-              height="8"
-              rx="2.4"
-              fill="#FFFFFF"
-              animate={prefersReducedMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
-              transition={{ duration: 1.4, repeat: Infinity, delay: 0 }}
-            />
-            <motion.rect
-              x="19"
-              y="9"
-              width="9"
-              height="8"
-              rx="2.4"
-              fill="#FFFFFF"
-              animate={prefersReducedMotion ? undefined : { opacity: [0.35, 0.95, 0.35] }}
-              transition={{ duration: 1.4, repeat: Infinity, delay: 0.25 }}
-            />
-            <motion.rect
-              x="8"
-              y="19"
-              width="9"
-              height="8"
-              rx="2.4"
-              fill="#FFFFFF"
-              animate={prefersReducedMotion ? undefined : { opacity: [0.35, 0.95, 0.35] }}
-              transition={{ duration: 1.4, repeat: Infinity, delay: 0.5 }}
-            />
-            <motion.rect
-              x="19"
-              y="19"
-              width="9"
-              height="8"
-              rx="2.4"
-              fill="#FFFFFF"
-              animate={prefersReducedMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
-              transition={{ duration: 1.4, repeat: Infinity, delay: 0.75 }}
-            />
-          </motion.svg>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-1.5"
-        >
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight smart-gradient-text">
-            ჭკვიანი ცხრილი
-          </h1>
-          <p className="text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
-            სასკოლო განრიგის მართვის პლატფორმა
-          </p>
-        </motion.div>
-
-        {/* Sleek animated progress bar */}
-        <div className="w-44 sm:w-52 h-1 rounded-full bg-[#E1DAF2] dark:bg-[#8B5CF6]/20 overflow-hidden">
-          <motion.div
-            className="h-full w-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#C084FC] to-[#8B5CF6]"
-            initial={{ scaleX: 0, transformOrigin: 'left' }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: prefersReducedMotion ? 0.1 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
 export const PdfRealLogo: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
   <svg
     viewBox="0 0 48 48"
@@ -2358,7 +2225,11 @@ export const SubjectGlyph: React.FC<{ subjectName?: string; className?: string }
   return <BookOpen className={className} />;
 };
 
-export const LoadingSkeleton: React.FC<{ rows?: number }> = () => <SmartSplashLoader />;
+export const LoadingSkeleton: React.FC<{ rows?: number }> = () => (
+  <div className="min-h-[200px] flex items-center justify-center" aria-busy="true" aria-label="იტვირთება...">
+    <div className="w-8 h-8 rounded-full border-2 border-[#8B5CF6]/25 border-t-[#A855F7] animate-spin" />
+  </div>
+);
 
 export class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },

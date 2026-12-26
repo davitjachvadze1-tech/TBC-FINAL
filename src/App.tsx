@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BrowserRouter,
@@ -9,10 +9,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
-import {
-  AppErrorBoundary,
-  SmartSplashLoader,
-} from './components/DesignPrimitives';
+import { AppErrorBoundary } from './components/DesignPrimitives';
 import { LandingPage } from './pages/LandingPage';
 import type { Role } from './types/timetable';
 
@@ -45,7 +42,7 @@ const ProtectedRoute: React.FC<{
   const { currentUser, loading } = useApp();
 
   if (loading) {
-    return <SmartSplashLoader />;
+    return null;
   }
 
   if (!currentUser) {
@@ -149,37 +146,53 @@ function ScrollToTopOnRoute() {
 
 function AppRoutes() {
   const { loading } = useApp();
-  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
+    const el = document.getElementById('boot-loader');
+    if (!el) return;
+
+    if (loading) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      return;
+    }
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(() => setIntroDone(true), prefersReduced ? 120 : 750);
-    return () => window.clearTimeout(timer);
-  }, []);
 
-  const showSplash = loading || !introDone;
+    let removeTimer = 0;
+    const fadeTimer = window.setTimeout(() => {
+      el.classList.add('boot-hide');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      removeTimer = window.setTimeout(() => {
+        el.remove();
+      }, 420);
+    }, prefersReduced ? 80 : 620);
 
-  useEffect(() => {
-    if (showSplash) {
-      const prevBodyOverflow = document.body.style.overflow;
-      const prevHtmlOverflow = document.documentElement.style.overflow;
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
-      };
-    }
-  }, [showSplash]);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(removeTimer);
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, [loading]);
 
   return (
     <>
       <ScrollToTopOnRoute />
-      <AnimatePresence>{showSplash && <SmartSplashLoader />}</AnimatePresence>
       {!loading && (
-        <Suspense fallback={<SmartSplashLoader />}>
+        <Suspense
+          fallback={
+            <div className="min-h-dvh smart-canvas-bg flex items-center justify-center">
+              <div
+                className="w-8 h-8 rounded-full border-2 border-[#8B5CF6]/25 border-t-[#A855F7] animate-spin"
+                aria-label="იტვირთება..."
+              />
+            </div>
+          }
+        >
           <Routes>
             <Route path="/" element={<LandingRouteWrapper />} />
             <Route path="/login" element={<AuthRouteWrapper initialMode="login" />} />
