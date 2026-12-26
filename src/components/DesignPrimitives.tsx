@@ -244,7 +244,7 @@ export const TbcLogoLink: React.FC<{ compact?: boolean }> = ({ compact = false }
     rel="noopener noreferrer"
     aria-label="თიბისის განათლება (გაიხსნება ახალ ფანჯარაში)"
     className={`inline-flex items-center justify-center rounded-xl bg-white/95 border border-[#E1DAF2] dark:border-white/20 shadow-sm hover:bg-white hover:border-[#A855F7]/70 transition-colors shrink-0 ${
-      compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2'
+      compact ? 'px-3.5 py-2 sm:px-2.5 sm:py-1.5' : 'px-4 py-2.5 sm:px-3.5 sm:py-2'
     }`}
   >
     <img
@@ -252,19 +252,252 @@ export const TbcLogoLink: React.FC<{ compact?: boolean }> = ({ compact = false }
       alt="თიბისი"
       width={426}
       height={146}
-      className={compact ? 'h-5 w-auto object-contain block' : 'h-6 w-auto object-contain block'}
+      className={
+        compact
+          ? 'h-7 sm:h-5 w-auto object-contain block'
+          : 'h-7 sm:h-6 w-auto object-contain block'
+      }
       loading="lazy"
     />
   </a>
 );
 
-export const ShieldLockIllustration: React.FC = () => {
+export const SmartSplashLoader: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="relative w-44 h-44 sm:w-52 sm:h-52 select-none pointer-events-none mx-auto" aria-hidden="true">
+    <motion.div
+      key="smart-splash"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.03 }}
+      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-0 z-[100] smart-canvas-bg flex flex-col items-center justify-center p-6 overflow-hidden touch-none select-none overscroll-none"
+      role="status"
+      aria-live="polite"
+      aria-label="ჭკვიანი ცხრილი იტვირთება"
+    >
+      <div className="pointer-events-none absolute inset-0 smart-canvas-grid opacity-80" aria-hidden="true" />
+      <motion.div
+        className="pointer-events-none absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(124, 58, 237, 0.18) 45%, transparent 72%)',
+        }}
+        animate={prefersReducedMotion ? undefined : { scale: [0.92, 1.12, 0.92], opacity: [0.65, 1, 0.65] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 flex flex-col items-center text-center gap-5">
+        <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+          {/* Outer rotating violet orbit ring */}
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-[#8B5CF6]/20 border-t-[#C084FC] border-r-[#8B5CF6]/65"
+            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+            aria-hidden="true"
+          />
+          {/* Inner counter-rotating subtle ring */}
+          <motion.div
+            className="absolute inset-2.5 rounded-full border border-[#A855F7]/20 border-b-[#E879F9]/75"
+            animate={prefersReducedMotion ? undefined : { rotate: -360 }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+            aria-hidden="true"
+          />
+
+          {/* Center animated 4-tile BrandLogoMark */}
+          <motion.svg
+            viewBox="0 0 36 36"
+            className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_10px_28px_rgba(139,92,246,0.58)]"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            initial={{ scale: 0.72, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="splashBrandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="52%" stopColor="#8B5CF6" />
+                <stop offset="100%" stopColor="#5B21B6" />
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="11" fill="url(#splashBrandGrad)" />
+            <motion.rect
+              x="8"
+              y="9"
+              width="9"
+              height="8"
+              rx="2.4"
+              fill="#FFFFFF"
+              animate={prefersReducedMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
+              transition={{ duration: 1.4, repeat: Infinity, delay: 0 }}
+            />
+            <motion.rect
+              x="19"
+              y="9"
+              width="9"
+              height="8"
+              rx="2.4"
+              fill="#FFFFFF"
+              animate={prefersReducedMotion ? undefined : { opacity: [0.35, 0.95, 0.35] }}
+              transition={{ duration: 1.4, repeat: Infinity, delay: 0.25 }}
+            />
+            <motion.rect
+              x="8"
+              y="19"
+              width="9"
+              height="8"
+              rx="2.4"
+              fill="#FFFFFF"
+              animate={prefersReducedMotion ? undefined : { opacity: [0.35, 0.95, 0.35] }}
+              transition={{ duration: 1.4, repeat: Infinity, delay: 0.5 }}
+            />
+            <motion.rect
+              x="19"
+              y="19"
+              width="9"
+              height="8"
+              rx="2.4"
+              fill="#FFFFFF"
+              animate={prefersReducedMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
+              transition={{ duration: 1.4, repeat: Infinity, delay: 0.75 }}
+            />
+          </motion.svg>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="space-y-1.5"
+        >
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight smart-gradient-text">
+            ჭკვიანი ცხრილი
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
+            სასკოლო განრიგის მართვის პლატფორმა
+          </p>
+        </motion.div>
+
+        {/* Sleek animated progress bar */}
+        <div className="w-44 sm:w-52 h-1 rounded-full bg-[#E1DAF2] dark:bg-[#8B5CF6]/20 overflow-hidden">
+          <motion.div
+            className="h-full w-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#C084FC] to-[#8B5CF6]"
+            initial={{ scaleX: 0, transformOrigin: 'left' }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: prefersReducedMotion ? 0.1 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export const PdfRealLogo: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
+  <svg
+    viewBox="0 0 48 48"
+    className={`${className} shrink-0 drop-shadow-[0_6px_14px_rgba(225,29,42,0.32)]`}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M11 4C8.79 4 7 5.79 7 8V40C7 42.21 8.79 44 11 44H37C39.21 44 41 42.21 41 40V15L30 4H11Z"
+      fill="#FFFFFF"
+    />
+    <path d="M30 4L41 15H33C31.34 15 30 13.66 30 12V4Z" fill="#E5E7EB" />
+    <path
+      d="M23.7 14.5C22.4 14.5 22.1 17.6 23.2 21.1C22.5 23.3 21.2 26 19.7 28.2C16.9 29.1 14 30.8 14 32.3C14 33.4 15.1 33.9 16.2 33.4C17.8 32.7 19.3 30.9 20.5 29C22.5 28.2 24.9 27.6 27.1 27.4C29.1 29.1 31.3 30.1 32.5 29.7C33.6 29.3 33.9 27.8 32.9 27C31.7 26 29.3 26 27.4 26.2C25.9 24.8 24.6 22.8 23.9 20.9C24.7 18.1 25.1 14.5 23.7 14.5Z"
+      stroke="#E11D2A"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <rect x="4" y="31" width="28" height="11" rx="2.5" fill="#E11D2A" />
+    <text
+      x="18"
+      y="39.3"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontSize="8.2"
+      fontWeight="800"
+      fontFamily="Inter, system-ui, sans-serif"
+      letterSpacing="0.5"
+    >
+      PDF
+    </text>
+  </svg>
+);
+
+export const ExcelRealLogo: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
+  <svg
+    viewBox="0 0 48 48"
+    className={`${className} shrink-0 drop-shadow-[0_6px_14px_rgba(16,124,65,0.34)]`}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect x="16" y="6" width="27" height="36" rx="3" fill="#185C37" />
+    <path d="M16 9C16 7.34 17.34 6 19 6H30V15H16V9Z" fill="#21A366" />
+    <path d="M30 6H40C41.66 6 43 7.34 43 9V15H30V6Z" fill="#33C481" />
+    <rect x="16" y="15" width="14" height="9" fill="#107C41" />
+    <rect x="30" y="15" width="13" height="9" fill="#21A366" />
+    <rect x="16" y="24" width="14" height="9" fill="#185C37" />
+    <rect x="30" y="24" width="13" height="9" fill="#107C41" />
+    <path d="M16 33H30V42H19C17.34 42 16 40.66 16 39V33Z" fill="#134E2E" />
+    <path d="M30 33H43V39C43 40.66 41.66 42 40 42H30V33Z" fill="#185C37" />
+    <rect x="16" y="12" width="11" height="24" rx="2" fill="#000000" fillOpacity="0.22" />
+    <rect x="5" y="13" width="21" height="22" rx="3" fill="#107C41" />
+    <path
+      d="M11 18.5H13.7L15.6 22.3L17.5 18.5H20.1L17 24L20.3 29.5H17.6L15.5 25.5L13.4 29.5H10.8L14.1 24L11 18.5Z"
+      fill="#FFFFFF"
+    />
+  </svg>
+);
+
+export const GoogleCalendarRealLogo: React.FC<{ className?: string }> = ({
+  className = 'w-11 h-11',
+}) => (
+  <svg
+    viewBox="0 0 48 48"
+    className={`${className} shrink-0 drop-shadow-[0_6px_14px_rgba(66,133,244,0.3)]`}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect x="12" y="12" width="24" height="24" fill="#FFFFFF" />
+    <path d="M36 12H42V36H36V12Z" fill="#FBBC04" />
+    <path d="M12 36H36V42H12V36Z" fill="#34A853" />
+    <path d="M42 36L36 42V36H42Z" fill="#EA4335" />
+    <path d="M6 10C6 7.79 7.79 6 10 6H36V12H12V36H6V10Z" fill="#4285F4" />
+    <path d="M36 6H38C40.21 6 42 7.79 42 10V12H36V6Z" fill="#1967D2" />
+    <path d="M6 36H12V42H10C7.79 42 6 40.21 6 38V36Z" fill="#188038" />
+    <text
+      x="24"
+      y="30.2"
+      textAnchor="middle"
+      fill="#1A73E8"
+      fontSize="16.5"
+      fontWeight="700"
+      fontFamily="Inter, system-ui, sans-serif"
+      letterSpacing="-0.5"
+    >
+      31
+    </text>
+  </svg>
+);
+
+export const ShieldLockIllustration: React.FC<{ className?: string }> = ({
+  className = 'w-28 h-28 sm:w-32 sm:h-32',
+}) => {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <div className={`relative select-none pointer-events-none mx-auto ${className}`} aria-hidden="true">
       <div
-        className="absolute inset-2 rounded-full blur-3xl opacity-55"
+        className="absolute inset-1 rounded-full blur-2xl opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.68), transparent 72%)' }}
       />
       <svg
@@ -2125,16 +2358,7 @@ export const SubjectGlyph: React.FC<{ subjectName?: string; className?: string }
   return <BookOpen className={className} />;
 };
 
-export const LoadingSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
-  <div className="space-y-3 animate-pulse" aria-busy="true" aria-label="იტვირთება...">
-    {Array.from({ length: rows }).map((_, i) => (
-      <div
-        key={i}
-        className="h-12 rounded-xl bg-[#ECE8FA] dark:bg-[#21133D]/70 border border-[#E1DAF2] dark:border-[#8B5CF6]/20"
-      />
-    ))}
-  </div>
-);
+export const LoadingSkeleton: React.FC<{ rows?: number }> = () => <SmartSplashLoader />;
 
 export class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },

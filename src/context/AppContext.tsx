@@ -133,16 +133,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let mounted = true;
 
     async function bootstrap() {
-      const apiRes = await apiFetch<{ dataset?: TimetableDataset }>('/api/timetable');
-      if (mounted && apiRes.ok && apiRes.data?.dataset) {
-        commitDataset(apiRes.data.dataset);
-        setLoading(false);
-        return;
-      }
+      // Render instantly from local/cached dataset (zero blocking wait for cold-starting servers)
       const localData = await repository.loadDataset();
       if (mounted) {
         commitDataset(localData);
         setLoading(false);
+      }
+
+      // Sync latest data from backend silently in the background
+      const apiRes = await apiFetch<{ dataset?: TimetableDataset }>('/api/timetable');
+      if (mounted && apiRes.ok && apiRes.data?.dataset) {
+        commitDataset(apiRes.data.dataset);
       }
     }
 
@@ -212,14 +213,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setAuthToken(res.data.token);
       setCurrentUser(res.data.user);
-      const refreshed = await apiFetch<{ dataset?: TimetableDataset }>('/api/timetable');
-      if (refreshed.ok && refreshed.data?.dataset) {
-        commitDataset(refreshed.data.dataset);
-      }
+      void apiFetch<{ dataset?: TimetableDataset }>('/api/timetable').then((refreshed) => {
+        if (refreshed.ok && refreshed.data?.dataset) {
+          commitDataset(refreshed.data.dataset);
+        }
+      });
       pushToast(`კეთილი იყოს თქვენი მობრძანება, ${res.data.user.full_name}!`, 'success');
       return { ok: true };
     },
-    [pushToast],
+    [commitDataset, pushToast],
   );
 
   const loginAsRole = useCallback(

@@ -15,6 +15,10 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#090714" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,9 +26,70 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(circle at 50% 45%, #1d103c 0%, #090714 68%);
+        color: #f8f7ff;
+        font-family: 'Noto Sans Georgian', system-ui, -apple-system, sans-serif;
+      }
+      #boot-ring {
+        width: 88px;
+        height: 88px;
+        border-radius: 999px;
+        border: 2px solid rgba(139, 92, 246, 0.22);
+        border-top-color: #c084fc;
+        border-right-color: rgba(139, 92, 246, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        animation: bootSpin 1.3s linear infinite;
+      }
+      #boot-logo-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @keyframes bootSpin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
   </head>
   <body class="antialiased selection:bg-[#8B5CF6] selection:text-[#F8F7FF]">
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-loader" role="status" aria-label="იტვირთება...">
+        <div style="position:relative;width:88px;height:88px;">
+          <div id="boot-ring"></div>
+          <div id="boot-logo-wrap">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="bootFavGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#C084FC" />
+                  <stop offset="100%" stop-color="#6D28D9" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="18" fill="url(#bootFavGrad)" />
+              <rect x="14" y="16" width="16" height="14" rx="4.2" fill="#FFFFFF" />
+              <rect x="34" y="16" width="16" height="14" rx="4.2" fill="#FFFFFF" fill-opacity="0.48" />
+              <rect x="14" y="34" width="16" height="14" rx="4.2" fill="#FFFFFF" fill-opacity="0.48" />
+              <rect x="34" y="34" width="16" height="14" rx="4.2" fill="#FFFFFF" />
+            </svg>
+          </div>
+        </div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;background:linear-gradient(95deg,#DDD6FE,#A855F7);-webkit-background-clip:text;background-clip:text;color:transparent;">
+          ჭკვიანი ცხრილი
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

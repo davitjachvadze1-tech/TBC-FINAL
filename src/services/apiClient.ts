@@ -35,38 +35,56 @@ export async function apiFetch<T = unknown>(
   url: string,
   options: RequestInit = {},
 ): Promise<{ ok: boolean; status: number; data?: T; error?: string; pending?: boolean }> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(buildApiUrl(url), {
       ...options,
+      signal: options.signal ?? controller.signal,
       headers: getAuthHeaders(options.headers),
     });
     const text = await res.text();
-    let json: Record<string, unknown> = {};
+    let json: Record<string, unknown> | null = null;
     if (text) {
       try {
-        json = JSON.parse(text) as Record<string, unknown>;
+        const parsed: unknown = JSON.parse(text);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          json = parsed as Record<string, unknown>;
+        }
       } catch {
-        json = {};
+        json = null;
       }
     }
     if (!res.ok) {
       return {
         ok: false,
         status: res.status,
-        error: typeof json.error === 'string' ? json.error : 'მოთხოვნა ვერ შესრულდა.',
-        pending: Boolean(json.pending),
+        error: json && typeof json.error === 'string' ? json.error : 'მოთხოვნა ვერ შესრულდა.',
+        pending: Boolean(json?.pending),
+      };
+    }
+    if (text && json === null) {
+      return {
+        ok: false,
+        status: res.status,
+        error: 'სერვერიდან მოულოდნელი პასუხი დაბრუნდა. სცადეთ მოგვიანებით.',
       };
     }
     return {
       ok: true,
       status: res.status,
-      data: json as T,
+      data: (json ?? {}) as T,
     };
-  } catch {
+  } catch (err) {
+    const isTimeout = err instanceof DOMException && err.name === 'AbortError';
     return {
       ok: false,
       status: 0,
-      error: 'სერვერთან დაკავშირება ვერ მოხერხდა.',
+      error: isTimeout
+        ? 'სერვერის პასუხი დაგვიანდა. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.'
+        : 'სერვერთან დაკავშირება ვერ მოხერხდა.',
     };
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 }

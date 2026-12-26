@@ -42,7 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   notificationCount = 0,
   children,
 }) => {
-  const { dataset, currentUser, logout, theme, toggleTheme, toasts } = useApp();
+  const { dataset, currentUser, logout, theme, toggleTheme } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -70,6 +70,25 @@ export const AppShell: React.FC<AppShellProps> = ({
       window.removeEventListener('mousedown', onClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyTouch = document.body.style.touchAction;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.touchAction = prevBodyTouch;
+    };
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -138,7 +157,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen smart-canvas-bg relative flex flex-col md:flex-row overflow-x-clip text-[#140D2A] dark:text-[#F8F7FF]">
+    <div className="min-h-dvh w-full max-w-full smart-canvas-bg relative flex flex-col md:flex-row overflow-x-clip overscroll-x-none text-[#140D2A] dark:text-[#F8F7FF]">
       <div className="pointer-events-none fixed inset-0 smart-canvas-grid no-print" aria-hidden="true" />
 
       {/* Desktop & Tablet Glassmorphic Sidebar */}
@@ -221,7 +240,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </button>
 
           <div className="pt-1 flex justify-center">
-            <TbcLogoLink compact />
+            <TbcLogoLink />
           </div>
         </div>
       </aside>
@@ -329,8 +348,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        {/* Mobile Compact Header with Hamburger Menu */}
-        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 h-14 saas-topbar no-print">
+        {/* Mobile Compact Header with Hamburger Menu (fixed to prevent iOS scroll jump) */}
+        <header className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 h-14 saas-topbar no-print">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -389,7 +408,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Content Area with Smooth Fade Transition */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-4 pt-[72px] pb-24 sm:px-6 md:pt-6 md:pb-8 lg:px-8 lg:pt-8">
           <div className="max-w-7xl mx-auto">
             <motion.div
               key={activeTab}
@@ -417,7 +436,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="md:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs no-print"
+              className="md:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs touch-none overscroll-none no-print"
               aria-hidden="true"
             />
             <motion.aside
@@ -426,7 +445,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] saas-sidebar p-5 flex flex-col justify-between shadow-2xl no-print"
+              className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] saas-sidebar p-5 flex flex-col justify-between shadow-2xl overscroll-contain touch-pan-y no-print"
             >
               <div className="space-y-5 overflow-y-auto">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20">
@@ -511,7 +530,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </button>
                 </div>
                 <div className="pt-1 flex justify-center">
-                  <TbcLogoLink compact />
+                  <TbcLogoLink />
                 </div>
               </div>
             </motion.aside>
@@ -548,32 +567,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           );
         })}
       </nav>
-
-      {/* Toast Container */}
-      <div
-        className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-auto sm:right-5 z-50 space-y-2 sm:max-w-sm sm:w-full pointer-events-none no-print"
-        aria-live="polite"
-      >
-        <AnimatePresence>
-          {toasts.map((toast) => (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className={`pointer-events-auto p-3.5 rounded-xl border shadow-2xl text-sm font-medium backdrop-blur-md ${
-                toast.type === 'success'
-                  ? 'bg-emerald-950/92 border-emerald-500/45 text-emerald-100'
-                  : toast.type === 'error'
-                    ? 'bg-rose-950/92 border-rose-500/45 text-rose-100'
-                    : 'bg-[#21133D]/95 border-[#8B5CF6]/45 text-[#F8F7FF]'
-              }`}
-            >
-              {toast.text}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
     </div>
   );
 };

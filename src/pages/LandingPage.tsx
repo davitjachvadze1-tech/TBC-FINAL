@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  Calendar,
   CheckCircle2,
-  FileSpreadsheet,
+  Loader2,
   Menu,
   Moon,
   Play,
-  Printer,
   Sun,
   X,
 } from 'lucide-react';
@@ -16,9 +14,11 @@ import { useApp } from '../context/AppContext';
 import {
   BentoCapabilityIcon,
   BrandLogoMark,
-  GlossyIconBadge,
+  ExcelRealLogo,
+  GoogleCalendarRealLogo,
   HeroCalendarIllustration,
   LaptopTimetableIllustration,
+  PdfRealLogo,
   RolePortalIcon,
   SectionHeaderMotif,
   TargetArrowIllustration,
@@ -30,7 +30,7 @@ import { Role } from '../types/timetable';
 
 interface LandingPageProps {
   onNavigateAuth: (initialMode?: 'login' | 'signup') => void;
-  onQuickDemo: (role: Role) => void;
+  onQuickDemo: (role: Role) => Promise<void> | void;
 }
 
 const reveal = {
@@ -52,6 +52,17 @@ const NAV_LINKS = [
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuickDemo }) => {
   const { theme, toggleTheme } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [demoBusyRole, setDemoBusyRole] = useState<Role | null>(null);
+
+  const handleQuickDemo = async (role: Role) => {
+    if (demoBusyRole) return;
+    setDemoBusyRole(role);
+    try {
+      await onQuickDemo(role);
+    } finally {
+      setDemoBusyRole(null);
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -60,6 +71,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [mobileMenuOpen]);
 
   const handleMobileNavClick = (href: string) => {
     setMobileMenuOpen(false);
@@ -153,7 +176,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs"
+              className="md:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs touch-none overscroll-none"
               aria-hidden="true"
             />
             <motion.aside
@@ -201,14 +224,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
+                    disabled={demoBusyRole !== null}
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      onQuickDemo('admin');
+                      void handleQuickDemo('admin');
                     }}
-                    className="min-h-[42px] px-3 rounded-xl smart-btn-secondary text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[42px] px-3 rounded-xl smart-btn-secondary text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current text-[#A855F7]" />
-                    <span>დემო</span>
+                    {demoBusyRole === 'admin' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A855F7]" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current text-[#A855F7]" />
+                    )}
+                    <span>{demoBusyRole === 'admin' ? 'შესვლა...' : 'დემო'}</span>
                   </button>
                   <button
                     type="button"
@@ -286,11 +314,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                 </button>
                 <button
                   type="button"
-                  onClick={() => onQuickDemo('admin')}
-                  className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 rounded-xl smart-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={demoBusyRole !== null}
+                  onClick={() => void handleQuickDemo('admin')}
+                  className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 rounded-xl smart-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current text-[#A855F7]" />
-                  <span>იხილეთ დემო</span>
+                  {demoBusyRole === 'admin' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-[#A855F7]" />
+                      <span>იტვირთება...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 fill-current text-[#A855F7]" />
+                      <span>იხილეთ დემო</span>
+                    </>
+                  )}
                 </button>
               </div>
             </motion.div>
@@ -657,11 +695,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
 
                 <button
                   type="button"
-                  onClick={() => onQuickDemo(portal.role)}
-                  className="min-h-[44px] w-full px-4 py-2 rounded-xl smart-btn-secondary text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2"
+                  disabled={demoBusyRole !== null}
+                  onClick={() => void handleQuickDemo(portal.role)}
+                  className="min-h-[44px] w-full px-4 py-2 rounded-xl smart-btn-secondary text-sm font-semibold disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  <span>{portal.cta}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  {demoBusyRole === portal.role ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-[#A855F7]" />
+                      <span>შესვლა...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{portal.cta}</span>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </>
+                  )}
                 </button>
               </div>
             ))}
@@ -675,15 +723,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {[
-              { color: 'green' as const, icon: <Printer className="w-5 h-5" />, title: 'PDF და ბეჭდვა', desc: 'კლასებისა და პედაგოგების მზა ფორმატები' },
-              { color: 'rose' as const, icon: <FileSpreadsheet className="w-5 h-5" />, title: 'Excel ექსპორტი', desc: 'სრული ცხრილი და დატვირთვა .xlsx ფაილში' },
-              { color: 'blue' as const, icon: <Calendar className="w-5 h-5" />, title: 'Google Calendar & iCal', desc: 'პირადი კალენდრის სწრაფი სინქრონიზაცია' },
+              {
+                icon: <PdfRealLogo className="w-11 h-11" />,
+                title: 'PDF და ბეჭდვა',
+                desc: 'კლასებისა და პედაგოგების მზა ფორმატები',
+              },
+              {
+                icon: <ExcelRealLogo className="w-11 h-11" />,
+                title: 'Excel ექსპორტი',
+                desc: 'სრული ცხრილი და დატვირთვა .xlsx ფაილში',
+              },
+              {
+                icon: <GoogleCalendarRealLogo className="w-11 h-11" />,
+                title: 'Google Calendar & iCal',
+                desc: 'პირადი კალენდრის სწრაფი სინქრონიზაცია',
+              },
             ].map((item) => (
               <div key={item.title} className="smart-card smart-card-hover p-5 flex items-center gap-4 group">
-                <div className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 shrink-0">
-                  <GlossyIconBadge color={item.color} size="lg">
-                    {item.icon}
-                  </GlossyIconBadge>
+                <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                  {item.icon}
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[#140D2A] dark:text-[#F8F7FF]">

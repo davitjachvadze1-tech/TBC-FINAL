@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
+  Loader2,
   Lock,
   Mail,
   Phone,
@@ -31,7 +32,7 @@ interface AuthPageProps {
 }
 
 const INPUT_CLASS =
-  'w-full min-h-[46px] px-4 py-2.5 rounded-xl school-input text-sm placeholder:text-[#5B5175]/60 dark:placeholder:text-[#A89EC4]/55';
+  'w-full min-h-[46px] px-4 py-2.5 rounded-xl school-input text-base sm:text-sm placeholder:text-[#5B5175]/60 dark:placeholder:text-[#A89EC4]/55';
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   initialMode = 'login',
@@ -47,6 +48,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const [loginError, setLoginError] = useState<string | null>(null);
   const [pendingNotice, setPendingNotice] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [demoBusyRole, setDemoBusyRole] = useState<'admin' | 'teacher' | 'student_parent' | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  const handleDemoLogin = async (role: 'admin' | 'teacher' | 'student_parent') => {
+    if (authBusy) return;
+    setDemoError(null);
+    setLoginError(null);
+    setAuthBusy(true);
+    setDemoBusyRole(role);
+    try {
+      const ok = await loginAsRole(role);
+      if (!ok) {
+        setDemoError('დემო შესვლა ვერ შესრულდა. შეამოწმეთ კავშირი და სცადეთ თავიდან.');
+      }
+    } finally {
+      setAuthBusy(false);
+      setDemoBusyRole(null);
+    }
+  };
 
   // Signup state
   const [fullName, setFullName] = useState('');
@@ -148,10 +168,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           className="rounded-3xl overflow-hidden border border-[#E1DAF2] dark:border-[#8B5CF6]/30 shadow-[0_24px_70px_rgba(33,19,61,0.12)] dark:shadow-[0_28px_80px_rgba(4,2,12,0.68)] grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#130D25]/92 backdrop-blur-xl"
         >
           {/* Left: Login / Register Form */}
-          <div className="lg:col-span-6 p-5 sm:p-9 lg:p-10 flex flex-col justify-center">
-            <div className="flex items-center gap-3.5 mb-7">
-              <BrandLogoMark size="lg" />
-              <div className="h-8 w-px bg-[#E1DAF2] dark:bg-[#8B5CF6]/25 shrink-0" aria-hidden="true" />
+          <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-center">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2.5 sm:gap-3.5 mb-6">
+              <BrandLogoMark size="md" />
+              <div className="hidden sm:block h-8 w-px bg-[#E1DAF2] dark:bg-[#8B5CF6]/25 shrink-0" aria-hidden="true" />
               <div>
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-tight">
                   ჭკვიანი ცხრილი
@@ -206,6 +226,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   <input
                     id="login-email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@skola.ge"
@@ -226,6 +251,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     <input
                       id="login-password"
                       type={showLoginPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
@@ -262,8 +288,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   disabled={authBusy}
                   className="w-full min-h-[48px] px-5 py-2.5 rounded-xl smart-btn-primary text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  <span>{authBusy ? 'იტვირთება...' : 'სისტემაში შესვლა'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {authBusy && !demoBusyRole ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>იტვირთება...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>სისტემაში შესვლა</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
                 </button>
               </form>
             ) : signupDone ? (
@@ -320,6 +355,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     <input
                       id="signup-email"
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       placeholder="name@example.ge"
@@ -418,53 +458,64 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             )}
           </div>
 
-          {/* Right: Glowing Purple Gradient Visual Block with Luminous 3D Shield & Role Cards */}
-          <div className="lg:col-span-6 relative overflow-hidden p-5 sm:p-9 lg:p-10 flex flex-col justify-between gap-6 bg-gradient-to-br from-[#2B1466] via-[#1B0E40] to-[#0D0820] text-[#F8F7FF]">
+          {/* Right: Glowing Purple Gradient Visual Block with Centered 3D Shield & Role Cards */}
+          <div className="lg:col-span-6 relative overflow-hidden p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 sm:gap-6 bg-gradient-to-br from-[#2B1466] via-[#1B0E40] to-[#0D0820] text-[#F8F7FF]">
             {/* Ambient orbs */}
             <div
-              className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full blur-3xl opacity-45"
+              className="pointer-events-none absolute -top-20 -right-16 w-64 sm:w-72 h-64 sm:h-72 rounded-full blur-3xl opacity-45"
               style={{ background: 'radial-gradient(circle, #A855F7, transparent 70%)' }}
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full blur-3xl opacity-35"
+              className="pointer-events-none absolute -bottom-24 -left-16 w-56 sm:w-64 h-56 sm:h-64 rounded-full blur-3xl opacity-35"
               style={{ background: 'radial-gradient(circle, #6D28D9, transparent 70%)' }}
               aria-hidden="true"
             />
 
-            <div className="relative z-10 flex items-center justify-between gap-4">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#C4B5FD] mb-2">
+            <div className="relative z-10 flex flex-col items-center text-center gap-3">
+              <ShieldLockIllustration className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32" />
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wide text-[#C4B5FD]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>უსაფრთხო წვდომა</span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
                   სწრაფი დემო შესვლა
                 </h2>
-                <p className="text-xs sm:text-sm text-[#DDD6FE]/80 mt-1.5 leading-relaxed max-w-xs">
+                <p className="text-xs sm:text-sm text-[#DDD6FE]/80 leading-relaxed max-w-sm mx-auto">
                   აირჩიეთ როლი სისტემის შესამოწმებლად, ან შედით ელფოსტით (პაროლი:{' '}
                   <span className="font-mono text-white font-semibold">skola2026</span>).
                 </p>
               </div>
-              <div className="hidden sm:block shrink-0 animate-float-slow">
-                <ShieldLockIllustration />
-              </div>
             </div>
 
-            <div className="relative z-10 space-y-3">
+            {demoError && (
+              <div
+                role="alert"
+                className="relative z-10 p-3 rounded-xl border border-rose-400/45 bg-rose-500/18 text-rose-100 text-xs sm:text-sm text-center"
+              >
+                {demoError}
+              </div>
+            )}
+
+            <div className="relative z-10 space-y-2.5 sm:space-y-3">
               <button
                 type="button"
                 disabled={authBusy}
                 data-testid="demo-login-admin"
-                onClick={() => void loginAsRole('admin')}
-                className="w-full min-h-[68px] px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 hover:border-[#A855F7]/70 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-3.5 text-left cursor-pointer group backdrop-blur-md"
+                onClick={() => void handleDemoLogin('admin')}
+                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-[#A855F7]/70 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(139,92,246,0.45)]">
-                  <GraduationCap className="w-5 h-5" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(139,92,246,0.45)]">
+                  {demoBusyRole === 'admin' ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <GraduationCap className="w-5 h-5" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    სასწავლო ნაწილი (ადმინი)
+                    {demoBusyRole === 'admin' ? 'შესვლა...' : 'სასწავლო ნაწილი (ადმინი)'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     admin@skola.ge · ეკატერინე მაისურაძე
@@ -477,15 +528,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 type="button"
                 disabled={authBusy}
                 data-testid="demo-login-teacher"
-                onClick={() => void loginAsRole('teacher')}
-                className="w-full min-h-[68px] px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 hover:border-teal-400/60 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-3.5 text-left cursor-pointer group backdrop-blur-md"
+                onClick={() => void handleDemoLogin('teacher')}
+                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-teal-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(20,184,166,0.4)]">
-                  <BookOpen className="w-5 h-5" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(20,184,166,0.4)]">
+                  {demoBusyRole === 'teacher' ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <BookOpen className="w-5 h-5" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    მასწავლებელი
+                    {demoBusyRole === 'teacher' ? 'შესვლა...' : 'მასწავლებელი'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     giorgi@skola.ge · გიორგი ბერიძე
@@ -498,15 +553,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 type="button"
                 disabled={authBusy}
                 data-testid="demo-login-student"
-                onClick={() => void loginAsRole('student_parent')}
-                className="w-full min-h-[68px] px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 hover:border-amber-400/60 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center gap-3.5 text-left cursor-pointer group backdrop-blur-md"
+                onClick={() => void handleDemoLogin('student_parent')}
+                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-amber-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(245,158,11,0.4)]">
-                  <Users className="w-5 h-5" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(245,158,11,0.4)]">
+                  {demoBusyRole === 'student_parent' ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Users className="w-5 h-5" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    მოსწავლე და მშობელი (9ბ)
+                    {demoBusyRole === 'student_parent' ? 'შესვლა...' : 'მოსწავლე და მშობელი (9ბ)'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     student@skola.ge · ლუკა აბაშიძე
@@ -528,7 +587,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       <div className="relative z-10 max-w-5xl w-full mx-auto mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-[#5B5175] dark:text-[#A89EC4]">
         <span>© 2026 ჭკვიანი ცხრილი</span>
         <span aria-hidden="true">·</span>
-        <TbcLogoLink compact />
+        <TbcLogoLink />
       </div>
     </div>
   );
