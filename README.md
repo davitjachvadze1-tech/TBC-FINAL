@@ -156,7 +156,7 @@
      "password": "<DEMO_PASSWORD>"
    }
    ```
-2. დაკოპირეთ პასუხიდან მიღებული `token` და დაუმატეთ ჰედერში:
+2. დააკოპირეთ პასუხიდან მიღებული `token` და დაუმატეთ ჰედერში:
    `Authorization: Bearer <token>`
 3. შეამოწმეთ CRUD:
    - `POST /api/lessons` ახალი გაკვეთილის შესაქმნელად (`class_id`, `subject_id`, `teacher_id`, `room_id`, `day`, `period`).
