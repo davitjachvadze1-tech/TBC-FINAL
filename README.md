@@ -6,20 +6,16 @@
 
 # ჭკვიანი ცხრილი (Smart Timetable)
 
-ფინალური პროექტი **TBC TechSchool x GeoLab**-ის კურსისთვის **„Full Stack დეველოპმენტი ხელოვნური ინტელექტის დახმარებით“**.
-ავტორი: **დავით ჯაჭვაძე**
+ფინალური პროექტი TBC TechSchool x GeoLab-ის კურსისთვის „Full Stack დეველოპმენტი ხელოვნური ინტელექტის დახმარებით“.
+ავტორი: დავით ჯაჭვაძე
 
-ეს არის სასკოლო ცხრილის მართვის Full-Stack ვებ-აპლიკაცია, რომელიც ეხმარება სკოლის სასწავლო ნაწილს კვირის ცხრილის შედგენაში, გადაფარვების (კონფლიქტების) პრევენციაში და მასწავლებლის გაცდენისას შემცვლელის სწრაფად მოძიებაში.
+სასკოლო ცხრილის მართვის Full-Stack ვებ-აპლიკაცია, რომელიც ეხმარება სკოლის სასწავლო ნაწილს კვირის ცხრილის შედგენაში, გადაფარვების (კონფლიქტების) პრევენციაში და მასწავლებლის გაცდენისას შემცვლელის სწრაფად მოძიებაში.
 
 - თიბისის განათლება: https://tbceducation.ge
 - Front-End (Vercel): https://smarttimetable1.vercel.app/
 - Back-End API (Render): https://tbc-final-72bi.onrender.com
 - API სტატუსი (Health Check): https://tbc-final-72bi.onrender.com/api/health
 - GitHub Repository: https://github.com/davitjachvadze1-tech/TBC-FINAL
-
-*(Front-End განთავსებულია Vercel-ზე და `VITE_API_URL=https://tbc-final-72bi.onrender.com`-ით უკავშირდება Render Back-End-ს.)*
-
----
 
 ## რას აკეთებს პროექტი
 
@@ -50,8 +46,6 @@
 - შეტყობინებების გაგზავნის მოდული (SMS, Push, WhatsApp; გასაღებების გარეშე მუშაობს სიმულაციის რეჟიმში).
 - მთავარი საპრეზენტაციო გვერდი (`/`) და 404 გვერდი არარსებული მისამართებისთვის.
 
----
-
 ## სწრაფი შემოწმება (შეფასებისთვის)
 
 | რისი შემოწმებაც გინდათ | სად ნახოთ |
@@ -65,18 +59,14 @@
 | ავტომატური ტესტები | `npm test` (Vitest) და `npm run test:e2e` (Playwright) |
 | ექსპორტი | Excel (`.xlsx`), Print/PDF და iCal (`.ics`) |
 
----
-
 ## ტექნოლოგიები
 
-- **Front-End:** React 19, TypeScript, Vite, Tailwind CSS v4, React Router DOM, Motion, Lucide Icons, Recharts, SheetJS (`xlsx`), FiraGO (`@fontsource/firago`).
-- **Back-End:** Node.js, Express.js, TypeScript (`tsx`).
-- **ბაზა:** MongoDB + Mongoose (`MONGODB_URI`-ის გარეშე სერვერი ავტომატურად იყენებს seeded in-memory რეჟიმს, რომ პროექტი ეგრევე გაეშვას).
-- **ავტორიზაცია და უსაფრთხოება:** `bcryptjs`, `jsonwebtoken` (JWT), CORS allowlist, სერვერული ვალიდაცია.
-- **ტექსტის ანალიზი / განმარტება (არასავალდებულო):** `@google/genai` სერვერულ მხარეს (`server.ts`).
-- **ტესტირება:** Vitest (unit) და Playwright (E2E).
-
----
+- Front-End: React 19, TypeScript, Vite, Tailwind CSS v4, React Router DOM, Motion, Lucide Icons, Recharts, SheetJS (`xlsx`), FiraGO (`@fontsource/firago`).
+- Back-End: Node.js, Express.js, TypeScript (`tsx`).
+- ბაზა: MongoDB + Mongoose (`MONGODB_URI`-ის გარეშე სერვერი ავტომატურად იყენებს seeded in-memory რეჟიმს, რომ პროექტი ეგრევე გაეშვას).
+- ავტორიზაცია და უსაფრთხოება: `bcryptjs`, `jsonwebtoken` (JWT), CORS allowlist, სერვერული ვალიდაცია.
+- ტექსტის ანალიზი / განმარტება (არასავალდებულო): `@google/genai` სერვერულ მხარეს (`server.ts`).
+- ტესტირება: Vitest (unit) და Playwright (E2E).
 
 ## პროექტის სტრუქტურა
 
@@ -115,8 +105,6 @@
 └── package.json
 ```
 
----
-
 ## ლოკალურად გაშვება
 
 დაგჭირდებათ Node.js (v20+ რეკომენდებულია; `npm start` იყენებს `node server.ts`).
@@ -129,8 +117,8 @@
    ```bash
    cp .env.example .env
    ```
-   *(PowerShell-ზე: `Copy-Item .env.example .env`)*
-   საწყისი გაშვებისთვის `MONGODB_URI`-ის შევსება სავალდებულო არ არის — ბაზის გარეშე სერვერი მუშაობს ჩაშენებულ in-memory რეჟიმში.
+   (PowerShell-ზე: `Copy-Item .env.example .env`).
+   საწყისი გაშვებისთვის `MONGODB_URI`-ის შევსება სავალდებულო არ არის, ბაზის გარეშე სერვერი მუშაობს ჩაშენებულ in-memory რეჟიმში.
 3. გაუშვით dev სერვერი:
    ```bash
    npm run dev
@@ -149,8 +137,6 @@
    npm start
    ```
 
----
-
 ## გარემოს ცვლადები (`.env`)
 
 | ცვლადი | საჭიროა? | დანიშნულება |
@@ -167,8 +153,6 @@
 
 `.env` ფაილი დამატებულია `.gitignore`-ში და GitHub-ზე არ იტვირთება.
 
----
-
 ## დემო ანგარიშები
 
 | როლი | ელფოსტა | პაროლი |
@@ -177,9 +161,7 @@
 | მასწავლებელი | `giorgi@skola.ge` | `skola2026` |
 | მოსწავლე / მშობელი | `student@skola.ge` | `skola2026` |
 
-*(პაროლის შეცვლა შეიძლება `DEMO_SEED_PASSWORD` ცვლადით.)*
-
----
+პაროლის შეცვლა შეიძლება `DEMO_SEED_PASSWORD` ცვლადით.
 
 ## გვერდები (Front-End მარშრუტები)
 
@@ -193,25 +175,21 @@
 | `/student` | მოსწავლის / მშობლის ცხრილი | `student_parent` |
 | `*` | 404 გვერდი | საჯარო |
 
----
-
 ## მონაცემთა ბაზის სქემა (MongoDB / Mongoose)
 
 მოდელები გაწერილია `server/models/schemas.ts`-ში:
 
-- **User:** `id`, `full_name`, `role` (`admin` | `teacher` | `student_parent`), `email` (unique), `phone`, `class_id`, `approved`, `passwordHash` (`select: false`).
-- **Teacher:** `id`, `profile_id`, `subjects[]`, `max_hours_per_week`, `building_id`.
-- **Room:** `id`, `number`, `building`, `floor`, `type` (`regular` | `lab` | `gym` | `library`).
-- **Subject:** `id`, `name_ka`, `is_heavy`, `required_room_type`.
-- **SchoolClass:** `id`, `name`, `grade`, `homeroom_room_id`.
-- **TeacherAvailability:** `teacher_id`, `day` (0-4), `period` (1-7), `is_available`.
-- **Lesson:** `id`, `class_id`, `subject_id`, `teacher_id`, `room_id`, `day` (0-4), `period` (1-7), `status` (`scheduled` | `substituted` | `cancelled`), `original_teacher_id`.
-- **Absence:** `id`, `teacher_id`, `date`, `day`, `periods[]`, `reason`, `status`, `created_at`.
-- **Substitution:** `id`, `absence_id`, `lesson_id`, `proposed_teacher_id`, `proposed_room_id`, `score`, `breakdown[]`, `ai_explanation_ka`, `status`, `decided_by`, `decided_at`.
-- **Notification:** `id`, `channel` (`sms` | `push` | `whatsapp`), `recipient`, `recipient_role`, `message`, `sent_at`, `status`, `provider`.
-- **ChangeLog:** `id`, `action_ka`, `actor_name`, `actor_id`, `timestamp`, `previous_lessons`, `next_lessons`.
-
----
+- User: `id`, `full_name`, `role` (`admin` | `teacher` | `student_parent`), `email` (unique), `phone`, `class_id`, `approved`, `passwordHash` (`select: false`).
+- Teacher: `id`, `profile_id`, `subjects[]`, `max_hours_per_week`, `building_id`.
+- Room: `id`, `number`, `building`, `floor`, `type` (`regular` | `lab` | `gym` | `library`).
+- Subject: `id`, `name_ka`, `is_heavy`, `required_room_type`.
+- SchoolClass: `id`, `name`, `grade`, `homeroom_room_id`.
+- TeacherAvailability: `teacher_id`, `day` (0-4), `period` (1-7), `is_available`.
+- Lesson: `id`, `class_id`, `subject_id`, `teacher_id`, `room_id`, `day` (0-4), `period` (1-7), `status` (`scheduled` | `substituted` | `cancelled`), `original_teacher_id`.
+- Absence: `id`, `teacher_id`, `date`, `day`, `periods[]`, `reason`, `status`, `created_at`.
+- Substitution: `id`, `absence_id`, `lesson_id`, `proposed_teacher_id`, `proposed_room_id`, `score`, `breakdown[]`, `ai_explanation_ka`, `status`, `decided_by`, `decided_at`.
+- Notification: `id`, `channel` (`sms` | `push` | `whatsapp`), `recipient`, `recipient_role`, `message`, `sent_at`, `status`, `provider`.
+- ChangeLog: `id`, `action_ka`, `actor_name`, `actor_id`, `timestamp`, `previous_lessons`, `next_lessons`.
 
 ## REST API
 
@@ -253,12 +231,10 @@
    Authorization: Bearer <token>
    ```
 3. შეამოწმეთ CRUD:
-   - `POST /api/lessons` — გაკვეთილის შექმნა (`class_id`, `subject_id`, `teacher_id`, `room_id`, `day`, `period`).
-   - `GET /api/lessons/:id` — წაკითხვა.
-   - `PUT /api/lessons/:id` — განახლება.
-   - `DELETE /api/lessons/:id` — წაშლა.
-
----
+   - `POST /api/lessons`: გაკვეთილის შექმნა (`class_id`, `subject_id`, `teacher_id`, `room_id`, `day`, `period`).
+   - `GET /api/lessons/:id`: წაკითხვა.
+   - `PUT /api/lessons/:id`: განახლება.
+   - `DELETE /api/lessons/:id`: წაშლა.
 
 ## ტესტირება
 
@@ -268,8 +244,6 @@ npm run test:e2e  # Playwright E2E ტესტი (tests/e2e/timetable.spec.ts)
 npm run lint      # TypeScript ტიპების შემოწმება
 ```
 
----
-
 ## უსაფრთხოება
 
 - პაროლები ინახება `bcryptjs` ჰეშით და `passwordHash` ველი API პასუხებში არ იგზავნება (`select: false`).
@@ -278,16 +252,14 @@ npm run lint      # TypeScript ტიპების შემოწმება
 - API გასაღებები (`GEMINI_API_KEY`, Twilio/WhatsApp) იკითხება მხოლოდ სერვერზე.
 - შეყვანის მონაცემები მოწმდება სერვერის მხარეს და შეცდომები ბრუნდება ერთიანი JSON ფორმატით.
 
----
-
 ## განთავსება (Deployment)
 
-1. **MongoDB Atlas:** შექმენით კლასტერი, მომხმარებელი და დააკოპირეთ `MONGODB_URI`.
-2. **Back-End (Render):**
+1. MongoDB Atlas: შექმენით კლასტერი, მომხმარებელი და დააკოპირეთ `MONGODB_URI`.
+2. Back-End (Render):
    - Build Command: `npm install && npm run build`
    - Start Command: `npm start`
-   - Env ცვლადები: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGIN` (Vercel-ის URL), საჭიროებისამებრ `GEMINI_API_KEY`.
-3. **Front-End (Vercel):**
+   - Env ცვლადები: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGIN` (`https://smarttimetable1.vercel.app`), საჭიროებისამებრ `GEMINI_API_KEY`.
+3. Front-End (Vercel):
    - `vercel.json` უკვე გაწერილია SPA rewrite-ისთვის.
-   - დაამატეთ `VITE_API_URL` Render-ის მისამართით.
+   - დაამატეთ `VITE_API_URL` (`https://tbc-final-72bi.onrender.com`).
    - იგივე Vercel დომენი ჩაწერეთ Render-ის `CORS_ORIGIN`-ში.
