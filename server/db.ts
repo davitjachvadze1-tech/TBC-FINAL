@@ -35,7 +35,7 @@ interface StoredUser extends Profile {
   passwordHash: string;
 }
 
-const SALT_ROUNDS = 10;
+const SALT_ROUNDS = 8;
 const DEMO_SEED_PASS =
   process.env.DEMO_SEED_PASSWORD && process.env.DEMO_SEED_PASSWORD.trim().length >= 6
     ? process.env.DEMO_SEED_PASSWORD.trim()
@@ -73,7 +73,6 @@ export function getDbMode(): DbMode {
 
 export async function initDatabase(): Promise<DbMode> {
   const seed = createSeedData();
-  const demoHash = await bcrypt.hash(DEMO_SEED_PASS, SALT_ROUNDS);
 
   const uri = process.env.MONGODB_URI?.trim();
   if (uri && (uri.startsWith('mongodb://') || uri.startsWith('mongodb+srv://'))) {
@@ -84,6 +83,7 @@ export async function initDatabase(): Promise<DbMode> {
 
       const existingLessons = await LessonModel.countDocuments();
       if (existingLessons === 0) {
+        const demoHash = await bcrypt.hash(DEMO_SEED_PASS, SALT_ROUNDS);
         await seedMongoDatabase(seed, demoHash);
       }
       return activeMode;
@@ -95,6 +95,7 @@ export async function initDatabase(): Promise<DbMode> {
     }
   }
 
+  const demoHash = await bcrypt.hash(DEMO_SEED_PASS, SALT_ROUNDS);
   activeMode = 'memory';
   memoryDataset = seed;
   memoryUsers = new Map(

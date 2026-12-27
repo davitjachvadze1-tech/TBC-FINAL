@@ -3,7 +3,8 @@ import { DAYS_KA, ROMAN_PERIODS } from '../data/seedData';
 import { findAllScheduleConflicts } from '../engine/conflicts';
 import { generateSubstitutionsForAbsence } from '../engine/substitutionEngine';
 import { createTimetableRepository } from '../repositories/TimetableRepository';
-import { apiFetch, buildApiUrl, getAuthHeaders, getAuthToken, setAuthToken } from '../services/apiClient';
+import { apiFetch, buildApiUrl, getAuthHeaders, getAuthToken, setAuthToken, warmupBackend } from '../services/apiClient';
+import { preloadPortalByRole } from '../utils/routePreload';
 import { notificationSender } from '../services/notificationService';
 import {
   Absence,
@@ -133,6 +134,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let mounted = true;
 
     async function bootstrap() {
+      // Begin waking sleeping backend immediately in background
+      void warmupBackend();
+
       // Render instantly from local/cached dataset (zero blocking wait for cold-starting servers)
       const localData = await repository.loadDataset();
       if (mounted) {
@@ -141,7 +145,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       // Sync latest data from backend silently in the background
-      const apiRes = await apiFetch<{ dataset?: TimetableDataset }>('/api/timetable');
+      const apiRes = await apiFetch<{ dataset?: TimetableDataset }>('/api/timetable', {
+        timeoutMs: 45000,
+        retries: 1,
+      });
       if (mounted && apiRes.ok && apiRes.data?.dataset) {
         commitDataset(apiRes.data.dataset);
       }
@@ -198,9 +205,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return { ok: false, error: 'შეიყვანეთ სწორი ელფოსტა და მინიმუმ 4-სიმბოლოიანი პაროლი.' };
       }
 
+      // Preload portal JS chunks concurrently while server verifies credentials
+      if (normalizedEmail === 'admin@skola.ge') {
+        preloadPortalByRole('admin');
+      } else if (normalizedEmail === 'giorgi@skola.ge') {
+        preloadPortalByRole('teacher');
+      } else {
+        preloadPortalByRole();
+      }
+
       const res = await apiFetch<{ token?: string; user?: Profile }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: normalizedEmail, password }),
+        timeoutMs: 45000,
+        retries: 2,
       });
 
       if (!res.ok || !res.data?.token || !res.data?.user) {
@@ -211,9 +229,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       }
 
+      preloadPortalByRole(res.data.user.role);
       setAuthToken(res.data.token);
       setCurrentUser(res.data.user);
-      void apiFetch<{ dataset?: TimetableDataset }>('/api/timetable').then((refreshed) => {
+      void apiFetch<{ dataset?: TimetableDataset }>('/api/timetable', { timeoutMs: 45000 }).then((refreshed) => {
         if (refreshed.ok && refreshed.data?.dataset) {
           commitDataset(refreshed.data.dataset);
         }
@@ -226,6 +245,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loginAsRole = useCallback(
     async (role: Role) => {
+      preloadPortalByRole(role);
       const roleEmail =
         role === 'admin'
           ? 'admin@skola.ge'
@@ -253,6 +273,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiFetch<{ user?: Profile; message?: string }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(data),
+        timeoutMs: 45000,
+        retries: 1,
       });
 
       if (!res.ok) {

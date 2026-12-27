@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Atom,
@@ -243,20 +243,16 @@ export const TbcLogoLink: React.FC<{ compact?: boolean }> = ({ compact = false }
     target="_blank"
     rel="noopener noreferrer"
     aria-label="თიბისის განათლება (გაიხსნება ახალ ფანჯარაში)"
-    className={`inline-flex items-center justify-center rounded-xl bg-white/95 border border-[#E1DAF2] dark:border-white/20 shadow-sm hover:bg-white hover:border-[#A855F7]/70 transition-colors shrink-0 ${
-      compact ? 'px-3.5 py-2 sm:px-2.5 sm:py-1.5' : 'px-4 py-2.5 sm:px-3.5 sm:py-2'
+    className={`inline-flex items-center justify-center rounded-xl bg-white/95 border border-[#E1DAF2] dark:border-white/25 shadow-sm hover:bg-white hover:border-[#A855F7]/70 transition-all shrink-0 ${
+      compact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
     }`}
   >
     <img
       src="/assets/tbc-logo.png"
       alt="თიბისი"
-      width={426}
-      height={146}
-      className={
-        compact
-          ? 'h-7 sm:h-5 w-auto object-contain block'
-          : 'h-7 sm:h-6 w-auto object-contain block'
-      }
+      width={544}
+      height={140}
+      className="h-[14px] w-auto object-contain block"
       loading="lazy"
     />
   </a>
@@ -1753,19 +1749,25 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
 };
 
 /* Animated 3D mini illustrations for the 3 Role Portal cards (Admin, Teacher, Student & Parent) */
-export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_parent' }> = ({ role }) => {
+export const RolePortalIcon: React.FC<{
+  role: 'admin' | 'teacher' | 'student_parent';
+  size?: 'sm' | 'md';
+}> = ({ role, size = 'md' }) => {
   const prefersReducedMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+  const dim = size === 'sm' ? 'w-11 h-11 sm:w-12 sm:h-12' : 'w-16 h-16';
 
   if (role === 'admin') {
+    const shieldId = `rpAdmShield_${uid}`;
     return (
-      <div className="relative w-16 h-16 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-full blur-xl opacity-55"
           style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.68), transparent 72%)' }}
         />
         <svg viewBox="0 0 72 72" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="rpAdmShield" x1="14" y1="8" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+            <linearGradient id={shieldId} x1="14" y1="8" x2="58" y2="64" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#C084FC" />
               <stop offset="55%" stopColor="#7C3AED" />
               <stop offset="100%" stopColor="#3B1D8E" />
@@ -1777,7 +1779,7 @@ export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_par
           >
             <path
               d="M36 8 L60 18 V36 C60 51 49 61 36 66 C23 61 12 51 12 36 V18 L36 8 Z"
-              fill="url(#rpAdmShield)"
+              fill={`url(#${shieldId})`}
               stroke="#E9D5FF"
               strokeOpacity="0.6"
               strokeWidth="1.8"
@@ -1792,25 +1794,27 @@ export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_par
   }
 
   if (role === 'teacher') {
+    const boardId = `rpTeaBoard_${uid}`;
+    const capId = `rpTeaCap_${uid}`;
     return (
-      <div className="relative w-16 h-16 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-full blur-xl opacity-55"
           style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.62), transparent 72%)' }}
         />
         <svg viewBox="0 0 72 72" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="rpTeaBoard" x1="12" y1="22" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+            <linearGradient id={boardId} x1="12" y1="22" x2="60" y2="62" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2DD4BF" />
               <stop offset="100%" stopColor="#0F766E" />
             </linearGradient>
-            <linearGradient id="rpTeaCap" x1="16" y1="8" x2="58" y2="34" gradientUnits="userSpaceOnUse">
+            <linearGradient id={capId} x1="16" y1="8" x2="58" y2="34" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#5EEAD4" />
               <stop offset="100%" stopColor="#0D9488" />
             </linearGradient>
           </defs>
           {/* Planner board base */}
-          <rect x="12" y="32" width="48" height="30" rx="9" fill="url(#rpTeaBoard)" fillOpacity="0.34" stroke="#5EEAD4" strokeOpacity="0.55" strokeWidth="1.5" />
+          <rect x="12" y="32" width="48" height="30" rx="9" fill={`url(#${boardId})`} fillOpacity="0.34" stroke="#5EEAD4" strokeOpacity="0.55" strokeWidth="1.5" />
           <rect x="20" y="42" width="18" height="4.5" rx="2.2" fill="#CCFBF1" />
           <rect x="20" y="50" width="28" height="4.5" rx="2.2" fill="#5EEAD4" opacity="0.7" />
           {/* Floating graduation cap */}
@@ -1820,7 +1824,7 @@ export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_par
             style={{ transformOrigin: '36px 24px' }}
           >
             <path d="M21 26 V34 C21 38 51 38 51 34 V26 Z" fill="#0F766E" />
-            <path d="M36 9 L64 21 L36 33 L8 21 Z" fill="url(#rpTeaCap)" stroke="#CCFBF1" strokeOpacity="0.65" strokeWidth="1.4" />
+            <path d="M36 9 L64 21 L36 33 L8 21 Z" fill={`url(#${capId})`} stroke="#CCFBF1" strokeOpacity="0.65" strokeWidth="1.4" />
             <circle cx="36" cy="21" r="2.6" fill="#FDE68A" />
             <path d="M36 21 L54 25 L56 38" stroke="#FDE68A" strokeWidth="2.4" strokeLinecap="round" fill="none" />
             <circle cx="56" cy="40" r="2.6" fill="#F59E0B" />
@@ -1830,15 +1834,16 @@ export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_par
     );
   }
 
+  const bookId = `rpStuBook_${uid}`;
   return (
-    <div className="relative w-16 h-16 shrink-0 select-none pointer-events-none" aria-hidden="true">
+    <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
       <div
         className="absolute inset-0 rounded-full blur-xl opacity-55"
         style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.62), transparent 72%)' }}
       />
       <svg viewBox="0 0 72 72" className="relative z-10 w-full h-full overflow-visible" fill="none">
         <defs>
-          <linearGradient id="rpStuBook" x1="10" y1="22" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+          <linearGradient id={bookId} x1="10" y1="22" x2="62" y2="62" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FCD34D" />
             <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
@@ -1849,7 +1854,7 @@ export const RolePortalIcon: React.FC<{ role: 'admin' | 'teacher' | 'student_par
           style={{ transformOrigin: '36px 40px' }}
         >
           {/* Open warm book */}
-          <path d="M8 26 L36 18 L64 26 L58 58 L36 52 L14 58 Z" fill="url(#rpStuBook)" />
+          <path d="M8 26 L36 18 L64 26 L58 58 L36 52 L14 58 Z" fill={`url(#${bookId})`} />
           <path d="M13 24 Q24 19 36 26 V50 Q25 44 15 49 Z" fill="#FFFBEB" />
           <path d="M59 24 Q48 19 36 26 V50 Q47 44 57 49 Z" fill="#FEF3C7" />
           <line x1="36" y1="26" x2="36" y2="50" stroke="#D97706" strokeWidth="2" />

@@ -27,6 +27,7 @@ import {
 } from '../components/DesignPrimitives';
 import { ProductShowcase } from '../components/ProductShowcase';
 import { Role } from '../types/timetable';
+import { preloadAuthPage, preloadPortalByRole } from '../utils/routePreload';
 
 interface LandingPageProps {
   onNavigateAuth: (initialMode?: 'login' | 'signup') => void;
@@ -53,9 +54,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
   const { theme, toggleTheme } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoBusyRole, setDemoBusyRole] = useState<Role | null>(null);
+  const [slowDemoHint, setSlowDemoHint] = useState(false);
+
+  useEffect(() => {
+    if (!demoBusyRole) {
+      setSlowDemoHint(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowDemoHint(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [demoBusyRole]);
 
   const handleQuickDemo = async (role: Role) => {
     if (demoBusyRole) return;
+    preloadPortalByRole(role);
     setDemoBusyRole(role);
     try {
       await onQuickDemo(role);
@@ -137,6 +149,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
 
             <button
               type="button"
+              onMouseEnter={() => void preloadAuthPage()}
+              onFocus={() => void preloadAuthPage()}
               onClick={() => onNavigateAuth('login')}
               className="hidden sm:inline-flex h-10 px-5 rounded-xl smart-btn-primary text-sm font-semibold items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -146,6 +160,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
 
             <button
               type="button"
+              onTouchStart={() => void preloadAuthPage()}
               onClick={() => onNavigateAuth('login')}
               className="sm:hidden h-9 px-2.5 rounded-xl smart-btn-primary text-xs font-semibold inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -306,6 +321,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full max-w-[320px] sm:max-w-none sm:w-auto pt-1">
                 <button
                   type="button"
+                  onMouseEnter={() => void preloadAuthPage()}
+                  onFocus={() => void preloadAuthPage()}
+                  onTouchStart={() => void preloadAuthPage()}
                   onClick={() => onNavigateAuth('login')}
                   className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-6 sm:px-7 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -315,13 +333,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                 <button
                   type="button"
                   disabled={demoBusyRole !== null}
+                  onMouseEnter={() => preloadPortalByRole('admin')}
+                  onFocus={() => preloadPortalByRole('admin')}
                   onClick={() => void handleQuickDemo('admin')}
                   className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 rounded-xl smart-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                 >
                   {demoBusyRole === 'admin' ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-[#A855F7]" />
-                      <span>იტვირთება...</span>
+                      <span>{slowDemoHint ? 'სერვერი ირთვება...' : 'შესვლა...'}</span>
                     </>
                   ) : (
                     <>
@@ -571,7 +591,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
             viewport={{ once: true, amount: 0.15 }}
             variants={reveal}
           >
-            <ProductShowcase onOpenAdmin={() => onQuickDemo('admin')} />
+            <ProductShowcase onOpenAdmin={() => void handleQuickDemo('admin')} />
           </motion.div>
         </section>
 
@@ -702,7 +722,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                   {demoBusyRole === portal.role ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-[#A855F7]" />
-                      <span>შესვლა...</span>
+                      <span>{slowDemoHint ? 'სერვერი ირთვება...' : 'შესვლა...'}</span>
                     </>
                   ) : (
                     <>

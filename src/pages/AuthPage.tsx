@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   ChevronRight,
   Clock,
   Eye,
   EyeOff,
-  GraduationCap,
   Loader2,
   Lock,
   Mail,
@@ -17,14 +15,15 @@ import {
   ShieldCheck,
   User,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   BrandLogoMark,
+  RolePortalIcon,
   ShieldLockIllustration,
   TbcLogoLink,
 } from '../components/DesignPrimitives';
+import { preloadPortalByRole } from '../utils/routePreload';
 
 interface AuthPageProps {
   initialMode?: 'login' | 'signup';
@@ -48,11 +47,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const [loginError, setLoginError] = useState<string | null>(null);
   const [pendingNotice, setPendingNotice] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [slowAuthHint, setSlowAuthHint] = useState(false);
   const [demoBusyRole, setDemoBusyRole] = useState<'admin' | 'teacher' | 'student_parent' | null>(null);
   const [demoError, setDemoError] = useState<string | null>(null);
 
+  useEffect(() => {
+    preloadPortalByRole();
+  }, []);
+
+  useEffect(() => {
+    if (!authBusy) {
+      setSlowAuthHint(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowAuthHint(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [authBusy]);
+
   const handleDemoLogin = async (role: 'admin' | 'teacher' | 'student_parent') => {
     if (authBusy) return;
+    preloadPortalByRole(role);
     setDemoError(null);
     setLoginError(null);
     setAuthBusy(true);
@@ -291,7 +305,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   {authBusy && !demoBusyRole ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>იტვირთება...</span>
+                      <span>{slowAuthHint ? 'სერვერი ირთვება, მოიცადეთ...' : 'იტვირთება...'}</span>
                     </>
                   ) : (
                     <>
@@ -506,16 +520,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 onClick={() => void handleDemoLogin('admin')}
                 className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-[#A855F7]/70 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(139,92,246,0.45)]">
+                <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'admin' ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#8B5CF6]/25 border border-[#C084FC]/45 text-white flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </div>
                   ) : (
-                    <GraduationCap className="w-5 h-5" />
+                    <RolePortalIcon role="admin" size="sm" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    {demoBusyRole === 'admin' ? 'შესვლა...' : 'სასწავლო ნაწილი (ადმინი)'}
+                    {demoBusyRole === 'admin'
+                      ? slowAuthHint
+                        ? 'სერვერი ირთვება...'
+                        : 'შესვლა...'
+                      : 'სასწავლო ნაწილი (ადმინი)'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     admin@skola.ge · ეკატერინე მაისურაძე
@@ -531,16 +551,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 onClick={() => void handleDemoLogin('teacher')}
                 className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-teal-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(20,184,166,0.4)]">
+                <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'teacher' ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-teal-500/25 border border-teal-400/45 text-white flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </div>
                   ) : (
-                    <BookOpen className="w-5 h-5" />
+                    <RolePortalIcon role="teacher" size="sm" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    {demoBusyRole === 'teacher' ? 'შესვლა...' : 'მასწავლებელი'}
+                    {demoBusyRole === 'teacher'
+                      ? slowAuthHint
+                        ? 'სერვერი ირთვება...'
+                        : 'შესვლა...'
+                      : 'მასწავლებელი'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     giorgi@skola.ge · გიორგი ბერიძე
@@ -556,16 +582,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 onClick={() => void handleDemoLogin('student_parent')}
                 className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-amber-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(245,158,11,0.4)]">
+                <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'student_parent' ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/25 border border-amber-400/45 text-white flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </div>
                   ) : (
-                    <Users className="w-5 h-5" />
+                    <RolePortalIcon role="student_parent" size="sm" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">
-                    {demoBusyRole === 'student_parent' ? 'შესვლა...' : 'მოსწავლე და მშობელი (9ბ)'}
+                    {demoBusyRole === 'student_parent'
+                      ? slowAuthHint
+                        ? 'სერვერი ირთვება...'
+                        : 'შესვლა...'
+                      : 'მოსწავლე და მშობელი (9ბ)'}
                   </div>
                   <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     student@skola.ge · ლუკა აბაშიძე

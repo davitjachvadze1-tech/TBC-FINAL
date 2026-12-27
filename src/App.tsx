@@ -12,22 +12,20 @@ import { AppProvider, useApp } from './context/AppContext';
 import { AppErrorBoundary } from './components/DesignPrimitives';
 import { LandingPage } from './pages/LandingPage';
 import type { Role } from './types/timetable';
+import {
+  loadAdminWorkspace,
+  loadAuthPage,
+  loadNotFoundPage,
+  loadStudentPortal,
+  loadTeacherPortal,
+  preloadAllRoutesOnIdle,
+} from './utils/routePreload';
 
-const AuthPage = lazy(() =>
-  import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })),
-);
-const AdminWorkspace = lazy(() =>
-  import('./pages/AdminWorkspace').then((m) => ({ default: m.AdminWorkspace })),
-);
-const TeacherPortal = lazy(() =>
-  import('./pages/TeacherPortal').then((m) => ({ default: m.TeacherPortal })),
-);
-const StudentPortal = lazy(() =>
-  import('./pages/StudentPortal').then((m) => ({ default: m.StudentPortal })),
-);
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
-);
+const AuthPage = lazy(loadAuthPage);
+const AdminWorkspace = lazy(loadAdminWorkspace);
+const TeacherPortal = lazy(loadTeacherPortal);
+const StudentPortal = lazy(loadStudentPortal);
+const NotFoundPage = lazy(loadNotFoundPage);
 
 function getRoleHomePath(role: Role): string {
   if (role === 'admin') return '/admin';
@@ -70,10 +68,7 @@ function LandingRouteWrapper() {
     <LandingPage
       onNavigateAuth={(mode = 'login') => navigate(mode === 'signup' ? '/signup' : '/login')}
       onQuickDemo={async (role) => {
-        const ok = await loginAsRole(role);
-        if (ok) {
-          navigate(getRoleHomePath(role), { replace: true });
-        }
+        await loginAsRole(role);
       }}
     />
   );
@@ -156,6 +151,8 @@ function AppRoutes() {
       document.documentElement.style.overflow = 'hidden';
       return;
     }
+
+    preloadAllRoutesOnIdle();
 
     const prefersReduced =
       typeof window !== 'undefined' &&

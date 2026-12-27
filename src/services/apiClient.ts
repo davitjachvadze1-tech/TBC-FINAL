@@ -31,60 +31,110 @@ export function buildApiUrl(path: string): string {
   return API_BASE ? `${API_BASE}${normalizedPath}` : normalizedPath;
 }
 
+export interface ApiFetchOptions extends RequestInit {
+  timeoutMs?: number;
+  retries?: number;
+}
+
+const RETRYABLE_GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+function waitMs(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
 export async function apiFetch<T = unknown>(
   url: string,
-  options: RequestInit = {},
+  options: ApiFetchOptions = {},
 ): Promise<{ ok: boolean; status: number; data?: T; error?: string; pending?: boolean }> {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
-  try {
-    const res = await fetch(buildApiUrl(url), {
-      ...options,
-      signal: options.signal ?? controller.signal,
-      headers: getAuthHeaders(options.headers),
-    });
-    const text = await res.text();
-    let json: Record<string, unknown> | null = null;
-    if (text) {
-      try {
-        const parsed: unknown = JSON.parse(text);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          json = parsed as Record<string, unknown>;
-        }
-      } catch {
-        json = null;
+  const { timeoutMs = 25000, retries = 0, signal: externalSignal, headers, ...rest } = options;
+  const targetUrl = buildApiUrl(url);
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(targetUrl, {
+        ...rest,
+        signal: externalSignal ?? controller.signal,
+        headers: getAuthHeaders(headers),
+      });
+
+      if (RETRYABLE_GATEWAY_STATUSES.has(res.status) && attempt < retries) {
+        window.clearTimeout(timeoutId);
+        await waitMs(1200 * (attempt + 1));
+        continue;
       }
-    }
-    if (!res.ok) {
+
+      const text = await res.text();
+      let json: Record<string, unknown> | null = null;
+      if (text) {
+        try {
+          const parsed: unknown = JSON.parse(text);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            json = parsed as Record<string, unknown>;
+          }
+        } catch {
+          json = null;
+        }
+      }
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: json && typeof json.error === 'string' ? json.error : 'მოთხოვნა ვერ შესრულდა.',
+          pending: Boolean(json?.pending),
+        };
+      }
+      if (text && json === null) {
+        return {
+          ok: false,
+          status: res.status,
+          error: 'სერვერიდან მოულოდნელი პასუხი დაბრუნდა. სცადეთ მოგვიანებით.',
+        };
+      }
+      return {
+        ok: true,
+        status: res.status,
+        data: (json ?? {}) as T,
+      };
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+      if (!isTimeout && !externalSignal?.aborted && attempt < retries) {
+        window.clearTimeout(timeoutId);
+        await waitMs(1000 * (attempt + 1));
+        continue;
+      }
       return {
         ok: false,
-        status: res.status,
-        error: json && typeof json.error === 'string' ? json.error : 'მოთხოვნა ვერ შესრულდა.',
-        pending: Boolean(json?.pending),
+        status: 0,
+        error: isTimeout
+          ? 'სერვერის პასუხი დაგვიანდა. გთხოვთ სცადოთ თავიდან რამდენიმე წამში.'
+          : 'სერვერთან დაკავშირება ვერ მოხერხდა.',
       };
+    } finally {
+      window.clearTimeout(timeoutId);
     }
-    if (text && json === null) {
-      return {
-        ok: false,
-        status: res.status,
-        error: 'სერვერიდან მოულოდნელი პასუხი დაბრუნდა. სცადეთ მოგვიანებით.',
-      };
-    }
-    return {
-      ok: true,
-      status: res.status,
-      data: (json ?? {}) as T,
-    };
-  } catch (err) {
-    const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-    return {
-      ok: false,
-      status: 0,
-      error: isTimeout
-        ? 'სერვერის პასუხი დაგვიანდა. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.'
-        : 'სერვერთან დაკავშირება ვერ მოხერხდა.',
-    };
-  } finally {
-    window.clearTimeout(timeoutId);
   }
+
+  return {
+    ok: false,
+    status: 0,
+    error: 'სერვერთან დაკავშირება ვერ მოხერხდა.',
+  };
+}
+
+let warmupPromise: Promise<void> | null = null;
+
+// Silently wakes cold-sleeping backend containers (e.g. Render) on page open
+export function warmupBackend(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (!warmupPromise) {
+    warmupPromise = apiFetch('/api/health', { timeoutMs: 45000, retries: 1 })
+      .then(() => undefined)
+      .catch(() => {
+        warmupPromise = null;
+      });
+  }
+  return warmupPromise;
 }
