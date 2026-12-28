@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Loader2,
   Pause,
   Play,
   Volume2,
@@ -69,32 +70,44 @@ export const PromoVideoSection: React.FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
-  const [preloadMode, setPreloadMode] = useState<'none' | 'metadata'>('none');
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const didPrimeLoadRef = useRef(false);
 
-  // Defer metadata fetch until the user scrolls near the video section for instant initial load
+  // Start pre-buffering the lightweight 2.7MB video smoothly before user reaches this section
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setPreloadMode('metadata');
+      setShouldLoad(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setPreloadMode('metadata');
+          setShouldLoad(true);
           observer.disconnect();
         }
       },
-      { rootMargin: '250px 0px' },
+      { rootMargin: '700px 0px' },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  // Trigger a single smooth preload when video source becomes active
+  useEffect(() => {
+    if (!shouldLoad || didPrimeLoadRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
+    didPrimeLoadRef.current = true;
+    video.preload = 'auto';
+    video.load();
+  }, [shouldLoad]);
 
   // Pause automatically if scrolled completely out of view so CPU/audio stay clean
   useEffect(() => {
@@ -160,6 +173,13 @@ export const PromoVideoSection: React.FC = () => {
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+    if (!shouldLoad) {
+      setShouldLoad(true);
+      didPrimeLoadRef.current = true;
+      video.src = VIDEO_SRC;
+      video.preload = 'auto';
+      video.load();
+    }
     if (video.paused) {
       playVideoSafely(video, isMuted);
     } else {
@@ -181,7 +201,13 @@ export const PromoVideoSection: React.FC = () => {
   const handleSeekToChapter = (time: number) => {
     const video = videoRef.current;
     if (!video) return;
-    setPreloadMode('metadata');
+    if (!shouldLoad) {
+      setShouldLoad(true);
+      didPrimeLoadRef.current = true;
+      video.src = VIDEO_SRC;
+      video.preload = 'auto';
+      video.load();
+    }
     video.currentTime = time;
     syncUiRefs(time);
     playVideoSafely(video, isMuted);
@@ -230,15 +256,24 @@ export const PromoVideoSection: React.FC = () => {
                 disablePictureInPicture
                 loop
                 muted={isMuted}
-                preload={preloadMode}
+                preload={shouldLoad ? 'auto' : 'none'}
                 onClick={togglePlay}
                 onPlay={() => {
                   setIsPlaying(true);
                   setHasStarted(true);
                   setVideoError(false);
                 }}
-                onPause={() => setIsPlaying(false)}
-                onError={() => setVideoError(true)}
+                onPlaying={() => setIsBuffering(false)}
+                onCanPlay={() => setIsBuffering(false)}
+                onWaiting={() => setIsBuffering(true)}
+                onPause={() => {
+                  setIsPlaying(false);
+                  setIsBuffering(false);
+                }}
+                onError={() => {
+                  setIsBuffering(false);
+                  setVideoError(true);
+                }}
                 onLoadedMetadata={(e) => {
                   const dur = e.currentTarget.duration;
                   if (Number.isFinite(dur) && dur > 0) {
@@ -253,8 +288,22 @@ export const PromoVideoSection: React.FC = () => {
                 aria-label="ჭკვიანი ცხრილის გახმოვანებული ვიდეო პრეზენტაცია"
                 className="w-full h-full object-cover cursor-pointer block"
               >
-                <source src={VIDEO_SRC} type="video/mp4" onError={() => setVideoError(true)} />
+                {shouldLoad && (
+                  <source src={VIDEO_SRC} type="video/mp4" onError={() => setVideoError(true)} />
+                )}
               </video>
+
+              {/* Subtle buffering indicator only when actively waiting for network bytes */}
+              {isPlaying && isBuffering && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/20"
+                  aria-hidden="true"
+                >
+                  <span className="w-11 h-11 rounded-full bg-[#090714]/80 border border-white/20 flex items-center justify-center text-white">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#C4B5FD]" />
+                  </span>
+                </div>
+              )}
 
               {/* Guaranteed visible poster layer prior to first playback frame */}
               {!hasStarted && (
