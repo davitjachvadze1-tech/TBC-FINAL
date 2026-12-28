@@ -135,24 +135,24 @@ export const KpiSparkCard: React.FC<{
     <Wrapper
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`smart-card relative overflow-hidden p-5 pb-7 text-left w-full ${palette.border} ${
+      className={`smart-card relative overflow-hidden p-4 pb-6 sm:p-5 sm:pb-7 text-left w-full ${palette.border} ${
         onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''
       }`}
     >
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
+      <div className="relative z-10 flex items-start justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           {bareIcon ? (
             <div className="shrink-0 flex items-center justify-center">{icon}</div>
           ) : (
-            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${palette.iconBg}`}>
+            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 ${palette.iconBg}`}>
               {icon}
             </div>
           )}
           <div className="min-w-0">
-            <div className="text-2xl sm:text-[28px] font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-tight tabular-nums">
+            <div className="text-xl sm:text-[28px] font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-tight tabular-nums">
               {value}
             </div>
-            <div className="text-xs font-medium text-[#5B5175] dark:text-[#A89EC4] truncate mt-0.5">
+            <div className="text-xs font-medium text-[#5B5175] dark:text-[#A89EC4] leading-snug line-clamp-2 sm:truncate mt-0.5">
               {label}
             </div>
           </div>
@@ -216,7 +216,7 @@ export const SectionHeaderMotif: React.FC<{
           {eyebrow}
         </span>
       )}
-      <h2 className="mt-2 text-2xl sm:text-3xl lg:text-[38px] font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-[1.2] text-balance">
+      <h2 className="mt-2 text-[22px] sm:text-3xl lg:text-[38px] font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-[1.2] text-balance">
         {title}
       </h2>
       <div
@@ -382,7 +382,7 @@ export const ShieldLockIllustration: React.FC<{ className?: string }> = ({
   return (
     <div className={`relative select-none pointer-events-none mx-auto ${className}`} aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-60"
+        className="absolute inset-1 rounded-full opacity-65"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.68), transparent 72%)' }}
       />
       <svg
@@ -517,10 +517,10 @@ export const HeroCalendarIllustration: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="relative w-full max-w-[280px] sm:max-w-[440px] lg:max-w-[540px] mx-auto aspect-[520/430] flex items-center justify-center select-none pointer-events-none overflow-hidden sm:overflow-visible">
+    <div className="relative w-full max-w-[260px] min-[380px]:max-w-[300px] sm:max-w-[440px] lg:max-w-[540px] mx-auto aspect-[520/430] flex items-center justify-center select-none pointer-events-none overflow-hidden sm:overflow-visible">
       {/* Soft ambient radial glow behind the illustration (no rectangular edges) */}
       <div
-        className="absolute inset-x-4 inset-y-8 rounded-full blur-3xl opacity-50 dark:opacity-75"
+        className="absolute inset-x-4 inset-y-8 rounded-full opacity-55 dark:opacity-80"
         style={{
           background:
             'radial-gradient(circle at 48% 52%, rgba(168, 85, 247, 0.52) 0%, rgba(124, 58, 237, 0.28) 42%, transparent 72%)',
@@ -615,7 +615,6 @@ export const HeroCalendarIllustration: React.FC = () => {
             strokeWidth="3"
             strokeLinecap="round"
             opacity="0.7"
-            filter="url(#softVioletGlow)"
           />
         </g>
 
@@ -752,7 +751,6 @@ export const HeroCalendarIllustration: React.FC = () => {
                   return (
                     <motion.g
                       key={`${row}_${col}`}
-                      filter="url(#badgeGlow)"
                       animate={prefersReducedMotion ? undefined : { scale: [1, 1.08, 1] }}
                       transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
                       style={{ transformOrigin: `${x + 19}px ${y + 17}px` }}
@@ -797,17 +795,18 @@ export const HeroCalendarIllustration: React.FC = () => {
               stroke="url(#orbitStrokeGrad)"
               strokeWidth="3.5"
               strokeLinecap="round"
-              filter="url(#softVioletGlow)"
             />
-            {/* Glowing orbiting spark dot */}
+            {/* Glowing orbiting spark dot (lightweight halo instead of SVG blur filter) */}
             {!prefersReducedMotion && (
-              <circle r="5.5" fill="#F5D0FE" filter="url(#softVioletGlow)">
+              <g>
+                <circle r="10.5" fill="#F5D0FE" opacity="0.28" />
+                <circle r="5.5" fill="#F5D0FE" />
                 <animateMotion
                   dur="7s"
                   repeatCount="indefinite"
                   path="M 38 222 A 224 72 0 1 1 486 222 A 224 72 0 1 1 38 222"
                 />
-              </circle>
+              </g>
             )}
           </g>
 
@@ -816,7 +815,6 @@ export const HeroCalendarIllustration: React.FC = () => {
             animate={prefersReducedMotion ? undefined : { y: [-5, 6, -5], rotate: [10, 6, 10] }}
             transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
             style={{ transformOrigin: '366px 105px' }}
-            filter="url(#badgeGlow)"
           >
             <rect x="328" y="68" width="76" height="72" rx="22" fill="url(#activeTileGrad)" />
             <rect
@@ -925,7 +923,7 @@ export const DashboardBannerArt: React.FC = () => {
   return (
     <div className="relative w-full max-w-[180px] sm:max-w-[230px] lg:max-w-[265px] aspect-[300/230] shrink-0 select-none pointer-events-none">
       <div
-        className="absolute inset-4 rounded-full blur-2xl opacity-55"
+        className="absolute inset-4 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
         aria-hidden="true"
       />
@@ -1067,7 +1065,7 @@ export const StudentReadingIllustration: React.FC = () => {
       aria-hidden="true"
     >
       <div
-        className="absolute inset-3 rounded-full blur-2xl opacity-55"
+        className="absolute inset-3 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
       />
       <svg
@@ -1246,7 +1244,7 @@ export const BooksCapIllustration: React.FC<{ className?: string }> = ({ classNa
       aria-hidden="true"
     >
       <div
-        className="absolute inset-4 rounded-full blur-2xl opacity-55"
+        className="absolute inset-4 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
       />
       <svg
@@ -1334,7 +1332,7 @@ export const TargetArrowIllustration: React.FC = () => {
       aria-hidden="true"
     >
       <div
-        className="absolute inset-4 rounded-full blur-2xl opacity-55"
+        className="absolute inset-4 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.6), transparent 72%)' }}
       />
       <svg
@@ -1406,7 +1404,7 @@ export const LaptopTimetableIllustration: React.FC = () => {
       aria-hidden="true"
     >
       <div
-        className="absolute inset-4 rounded-full blur-3xl opacity-60"
+        className="absolute inset-4 rounded-full opacity-65"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.62), transparent 72%)' }}
       />
       <svg
@@ -1542,7 +1540,7 @@ export const AnimatedGearsIllustration: React.FC = () => {
       aria-hidden="true"
     >
       <div
-        className="absolute inset-4 rounded-full blur-2xl opacity-55"
+        className="absolute inset-4 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
       />
       <svg
@@ -2176,7 +2174,7 @@ export const ClassroomsIllustration: React.FC<{ className?: string }> = ({ class
       aria-hidden="true"
     >
       <div
-        className="absolute inset-3 rounded-full blur-2xl opacity-55"
+        className="absolute inset-3 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
       />
       <svg viewBox="0 0 190 140" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -2416,7 +2414,7 @@ export const SchoolOrbitConstellation: React.FC<SchoolOrbitProps> = ({
     <div className="relative w-full max-w-[560px] mx-auto select-none">
       {/* Ambient violet glow field behind orbital sphere */}
       <div
-        className="pointer-events-none absolute -inset-6 rounded-full opacity-55 dark:opacity-75 blur-3xl"
+        className="pointer-events-none absolute -inset-6 rounded-full opacity-60 dark:opacity-80"
         style={{
           background:
             'radial-gradient(circle at 58% 45%, rgba(139, 92, 246, 0.34), rgba(168, 85, 247, 0.14) 48%, transparent 74%)',
@@ -2591,7 +2589,7 @@ export const SchoolOrbitConstellation: React.FC<SchoolOrbitProps> = ({
         {/* Focused single active telemetry card pinned cleanly at bottom-left of orbital sphere */}
         <div
           key={activeNode.id}
-          className="mt-2 sm:mt-0 sm:absolute sm:left-0 sm:bottom-3 sm:max-w-[275px] rounded-2xl border border-[#E1DAF2] dark:border-[#8B5CF6]/35 bg-white/95 dark:bg-[#130D25]/92 backdrop-blur-md p-4 shadow-xl transition-all"
+          className="mt-2 sm:mt-0 sm:absolute sm:left-0 sm:bottom-3 sm:max-w-[275px] rounded-2xl border border-[#E1DAF2] dark:border-[#8B5CF6]/35 bg-white/97 dark:bg-[#130D25]/96 p-4 shadow-xl transition-all"
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
@@ -3270,7 +3268,7 @@ export const FamilyPortalIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        className="absolute inset-1 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.6), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -3298,7 +3296,7 @@ export const RoomsBlueprintIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        className="absolute inset-1 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.58), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -3328,7 +3326,7 @@ export const SubjectsPaletteIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        className="absolute inset-1 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.52), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -3361,7 +3359,7 @@ export const BroadcastMegaphoneIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        className="absolute inset-1 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -3388,7 +3386,7 @@ export const TeacherCalmIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-20 mx-auto mb-2 select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-2 rounded-full blur-2xl opacity-55"
+        className="absolute inset-2 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.55), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
@@ -3417,7 +3415,7 @@ export const LostPageIllustration: React.FC = () => {
   return (
     <div className="relative w-24 h-24 mx-auto mb-3 select-none pointer-events-none" aria-hidden="true">
       <div
-        className="absolute inset-1 rounded-full blur-2xl opacity-60"
+        className="absolute inset-1 rounded-full opacity-65"
         style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.65), transparent 72%)' }}
       />
       <svg viewBox="0 0 96 96" className="relative z-10 w-full h-full overflow-visible" fill="none">

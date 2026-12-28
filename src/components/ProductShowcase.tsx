@@ -128,7 +128,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({ onOpenAdmin })
 
         {/* Interactive Class Selector */}
         <div
-          className="flex items-center gap-1 p-1 rounded-xl bg-[#ECE8FA] dark:bg-[#090714] border border-[#E1DAF2] dark:border-[#8B5CF6]/22 overflow-x-auto max-w-full"
+          className="flex items-center gap-1 p-1 rounded-xl bg-[#ECE8FA] dark:bg-[#090714] border border-[#E1DAF2] dark:border-[#8B5CF6]/22 overflow-x-auto max-w-full touch-pan-x"
           role="tablist"
           aria-label="კლასის არჩევა"
         >
@@ -410,7 +410,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({ onOpenAdmin })
               <div className="space-y-2.5 text-xs text-[#5B5370] dark:text-[#A9A3BD]">
                 <div className="flex items-center gap-2.5">
                   <Clock className="w-3.5 h-3.5 text-[#8B5CF6] shrink-0" />
-                  <span className="tabular-nums">
+                  <span className="tabular-nums min-w-0 break-words">
                     {DAYS_KA[activeLesson.day]} · {ROMAN_PERIODS[activeLesson.period - 1]} ({activeTime?.start_time} - {activeTime?.end_time})
                   </span>
                 </div>
@@ -460,14 +460,14 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({ onOpenAdmin })
       </div>
 
       {/* Bottom Real Dataset Metrics Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/18 bg-[#F7F6FA] dark:bg-[#0E091E] divide-y sm:divide-y-0 divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/18">
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/18 bg-[#E1DAF2] dark:bg-[#8B5CF6]/18 gap-px">
         {[
           { label: 'კლასი სისტემაში', value: dataset?.classes.length ?? 6, color: 'text-[#7C3AED] dark:text-[#C4B5FD]' },
           { label: 'სასწავლო ოთახი', value: dataset?.rooms.length ?? 12, color: 'text-[#8B5CF6] dark:text-[#DDD6FE]' },
           { label: 'საგანი ბაზაში', value: dataset?.subjects.length ?? 10, color: 'text-[#1A8A5E] dark:text-[#6EE7B7]' },
           { label: 'დაგეგმილი გაკვეთილი', value: dataset?.lessons.length ?? 120, color: 'text-[#141126] dark:text-[#F8F7FF]' },
         ].map((stat) => (
-          <div key={stat.label} className="px-4 py-3.5 text-center sm:text-left">
+          <div key={stat.label} className="px-3 sm:px-4 py-3.5 text-center sm:text-left bg-[#F7F6FA] dark:bg-[#0E091E]">
             <div className={`text-lg sm:text-xl font-bold font-mono tabular-nums ${stat.color}`}>
               {stat.value}
             </div>

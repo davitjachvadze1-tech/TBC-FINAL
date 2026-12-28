@@ -702,6 +702,18 @@ async function startServer() {
   const mode = await initDatabase();
   const isProd = process.env.NODE_ENV === 'production';
 
+  const mediaAssetsDir = path.resolve(__dirname, 'public/assets/aistudio');
+  if (fs.existsSync(mediaAssetsDir)) {
+    app.use(
+      '/assets/aistudio',
+      express.static(mediaAssetsDir, {
+        acceptRanges: true,
+        maxAge: '7d',
+        etag: true,
+      }),
+    );
+  }
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

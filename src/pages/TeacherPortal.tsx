@@ -119,16 +119,16 @@ export const TeacherPortal: React.FC = () => {
       {activeTab === 'schedule' && (
         <div className="space-y-6">
           {/* Welcome Banner */}
-          <div className="rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden relative">
-            <div className="flex-1 min-w-0 space-y-4">
+          <div className="rounded-2xl sm:rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-4 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 overflow-hidden relative">
+            <div className="flex-1 min-w-0 space-y-3.5 sm:space-y-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF]">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-tight">
                   გამარჯობა,{' '}
                   <span className="smart-gradient-text">
                     {currentUser?.full_name?.split(' ')[0] ?? 'პედაგოგო'}
                   </span>
                 </h1>
-                <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4]">
+                <p className="mt-1.5 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
                   თქვენი კვირის ცხრილი, თავისუფალი ფანჯრები და დამტკიცებული ჩანაცვლებები
                 </p>
               </div>
@@ -145,17 +145,17 @@ export const TeacherPortal: React.FC = () => {
                       dataset.rooms,
                     )
                   }
-                  className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-xl smart-btn-secondary text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[42px] px-3 sm:px-4 py-2 rounded-xl smart-btn-secondary text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <Download className="w-4 h-4 text-[#A855F7]" />
+                  <Download className="w-4 h-4 text-[#A855F7] shrink-0" />
                   <span>iCal (.ics)</span>
                 </button>
                 <button
                   type="button"
                   onClick={triggerPrintTimetable}
-                  className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[42px] px-3 sm:px-4 py-2 rounded-xl smart-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <Printer className="w-4 h-4" />
+                  <Printer className="w-4 h-4 shrink-0" />
                   <span>ბეჭდვა / PDF</span>
                 </button>
               </div>

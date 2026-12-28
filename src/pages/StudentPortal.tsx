@@ -79,25 +79,25 @@ export const StudentPortal: React.FC = () => {
       notificationCount={substitutedLessons.length}
     >
       {/* Top Greeting Banner + Class Selector + Animated Student Illustration */}
-      <div className="mb-6 rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden relative no-print">
-        <div className="flex-1 min-w-0 space-y-4">
+      <div className="mb-5 sm:mb-6 rounded-2xl sm:rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-4 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 overflow-hidden relative no-print">
+        <div className="flex-1 min-w-0 space-y-3.5 sm:space-y-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF]">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-tight">
               გამარჯობა,{' '}
               <span className="smart-gradient-text">
                 {currentUser?.full_name?.split(' ')[0] ?? 'მოსწავლე'}
               </span>
             </h1>
-            <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4]">
+            <p className="mt-1.5 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
               კლასი {currentClass?.name ?? ''} · განახლებული გაკვეთილების განრიგი და ჩანაცვლებები
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-2 flex-1 sm:flex-none min-w-0">
               <label
                 htmlFor="student-class-select"
-                className="text-xs font-semibold text-[#5B5175] dark:text-[#C4B5FD]"
+                className="text-xs font-semibold text-[#5B5175] dark:text-[#C4B5FD] shrink-0"
               >
                 კლასი:
               </label>
@@ -105,7 +105,7 @@ export const StudentPortal: React.FC = () => {
                 id="student-class-select"
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="min-h-[42px] px-3.5 rounded-xl school-input text-sm font-semibold"
+                className="flex-1 sm:flex-none min-w-0 min-h-[42px] px-3 rounded-xl school-input text-sm font-semibold"
               >
                 {dataset.classes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -118,9 +118,9 @@ export const StudentPortal: React.FC = () => {
             <button
               type="button"
               onClick={triggerPrintTimetable}
-              className="min-h-[42px] px-4 py-2 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-none min-h-[42px] px-3.5 sm:px-4 py-2 rounded-xl smart-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 shrink-0" />
               <span>ბეჭდვა / PDF</span>
             </button>
           </div>

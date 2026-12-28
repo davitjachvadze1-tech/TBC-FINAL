@@ -251,8 +251,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Right Column: Topbar + Content + Footer */}
       <div className="flex-1 min-w-0 flex flex-col relative z-10">
         {/* Desktop & Tablet Top Navigation Bar with Live Search, Theme Toggle, Bell, User Chip */}
-        <header className="hidden md:flex sticky top-0 z-20 h-16 px-6 lg:px-8 saas-topbar items-center justify-between gap-4 no-print">
-          <div ref={searchBoxRef} className="relative w-full max-w-md">
+        <header className="hidden md:flex sticky top-0 z-20 h-16 px-5 lg:px-8 saas-topbar items-center justify-between gap-3 lg:gap-4 no-print">
+          <div ref={searchBoxRef} className="relative flex-1 min-w-0 max-w-md">
             <Search className="pointer-events-none w-4 h-4 text-[#5B5175] dark:text-[#A89EC4] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
@@ -352,23 +352,23 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Mobile Compact Header with Hamburger Menu (fixed to prevent iOS scroll jump) */}
-        <header className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 h-14 saas-topbar no-print">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <header className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-2.5 sm:px-4 pt-[env(safe-area-inset-top)] min-h-14 h-[calc(3.5rem+env(safe-area-inset-top))] saas-topbar no-print">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setDrawerOpen((prev) => !prev)}
               aria-expanded={drawerOpen}
               aria-controls="mobile-portal-drawer"
               aria-label={drawerOpen ? 'მენიუს დახურვა' : 'მენიუს გახსნა'}
-              className="h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 bg-white dark:bg-[#21133D]/70 flex items-center justify-center text-[#140D2A] dark:text-[#F8F7FF] shrink-0 cursor-pointer"
+              className="h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 bg-white dark:bg-[#21133D]/70 flex items-center justify-center text-[#140D2A] dark:text-[#F8F7FF] shrink-0 cursor-pointer touch-manipulation"
             >
               {drawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate">
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] sm:text-sm font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate leading-tight">
                 ჭკვიანი ცხრილი
               </div>
-              <div className="text-[11px] text-[#5B5175] dark:text-[#A89EC4] truncate">
+              <div className="text-[10px] sm:text-[11px] text-[#5B5175] dark:text-[#A89EC4] truncate leading-tight mt-0.5">
                 {navItems.find((n) => n.id === activeTab)?.label ?? roleTitle}
               </div>
             </div>
@@ -378,7 +378,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={toggleTheme}
-              className="h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] cursor-pointer"
+              className="hidden sm:flex h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] cursor-pointer touch-manipulation"
               aria-label="თემის შეცვლა"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -387,12 +387,12 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => onTabChange(notificationTabId)}
-                className="relative h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] cursor-pointer"
+                className="relative h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] cursor-pointer touch-manipulation"
                 aria-label="შეტყობინებები"
               >
                 <Bell className="w-4 h-4" />
                 {notificationCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
                     {notificationCount > 9 ? '9+' : notificationCount}
                   </span>
                 )}
@@ -402,7 +402,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={logout}
               aria-label="გასვლა"
-              className="h-9 px-2.5 sm:px-3 rounded-xl border border-rose-500/35 text-xs font-medium text-rose-700 dark:text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+              className="h-9 w-9 sm:w-auto sm:px-3 rounded-xl border border-rose-500/35 text-xs font-medium text-rose-700 dark:text-rose-200 inline-flex items-center justify-center gap-1 cursor-pointer touch-manipulation shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">გასვლა</span>
@@ -411,7 +411,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {/* Main Content Area with Smooth Fade Transition */}
-        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-4 pt-[72px] pb-24 sm:px-6 md:pt-6 md:pb-8 lg:px-8 lg:pt-8">
+        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 pt-[calc(4.35rem+env(safe-area-inset-top))] pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-6 md:pb-8 lg:px-8 lg:pt-8">
           <div className="max-w-7xl mx-auto">
             <motion.div
               key={activeTab}
@@ -448,9 +448,9 @@ export const AppShell: React.FC<AppShellProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] saas-sidebar p-5 flex flex-col justify-between shadow-2xl overscroll-contain touch-pan-y no-print"
+              className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] saas-sidebar px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between shadow-2xl overscroll-contain touch-pan-y no-print"
             >
-              <div className="space-y-5 overflow-y-auto">
+              <div className="space-y-5 overflow-y-auto min-h-0 flex-1 pr-0.5">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <BrandLogoMark />
@@ -543,7 +543,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Bottom Navigation */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 min-h-16 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#090714]/94 backdrop-blur-md border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 flex items-center justify-around px-1 py-1 no-print"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 min-h-16 pb-[max(0.25rem,env(safe-area-inset-bottom))] bg-white/97 dark:bg-[#090714]/97 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 flex items-center justify-around gap-0.5 px-1 pt-1 no-print"
         aria-label="მობილური ნავიგაცია"
       >
         {mobileNavItems.map((item) => {
@@ -553,16 +553,16 @@ export const AppShell: React.FC<AppShellProps> = ({
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`min-h-[44px] flex-1 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors relative ${
+              className={`min-h-[46px] min-w-0 flex-1 px-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] leading-tight font-medium transition-colors relative touch-manipulation ${
                 isActive
                   ? 'text-white bg-gradient-to-r from-[#8B5CF6] to-[#A855F7]'
                   : 'text-[#5B5175] dark:text-[#A89EC4]'
               }`}
             >
-              {item.icon}
-              <span className="truncate max-w-[64px]">{item.label}</span>
+              <span className="shrink-0">{item.icon}</span>
+              <span className="truncate w-full text-center px-0.5">{item.label}</span>
               {item.badgeCount && item.badgeCount > 0 ? (
-                <span className="absolute top-1 right-2 min-w-[15px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                <span className="absolute top-0.5 right-1 min-w-[15px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
                   {item.badgeCount}
                 </span>
               ) : null}

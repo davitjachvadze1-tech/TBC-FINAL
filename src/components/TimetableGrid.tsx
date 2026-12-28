@@ -272,7 +272,7 @@ export const TimetableGrid: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Search + Filter & Action Toolbar */}
-      <div className="smart-card p-4 sm:p-5 space-y-4 no-print">
+      <div className="smart-card p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 no-print">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="pointer-events-none w-4 h-4 text-[#5B5175] dark:text-[#A89EC4] absolute left-3.5 top-1/2 -translate-y-1/2" />

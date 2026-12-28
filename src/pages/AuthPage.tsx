@@ -162,25 +162,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen smart-canvas-bg relative overflow-x-clip flex flex-col justify-between py-6 sm:py-10 px-4 sm:px-6 text-[#140D2A] dark:text-[#F8F7FF]">
+    <div className="min-h-screen smart-canvas-bg relative overflow-x-clip flex flex-col justify-between pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-10 px-3 sm:px-6 text-[#140D2A] dark:text-[#F8F7FF]">
       <div className="pointer-events-none fixed inset-0 smart-canvas-grid" aria-hidden="true" />
       <ConstellationBackdrop />
 
       <div className="relative z-10 max-w-5xl w-full mx-auto my-auto">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-4 sm:mb-5 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onBackLanding}
-            className="min-h-[40px] px-4 py-2 rounded-full smart-btn-secondary inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer"
+            className="min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-full smart-btn-secondary inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer whitespace-nowrap shrink-0 touch-manipulation"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>მთავარ გვერდზე დაბრუნება</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">მთავარ გვერდზე დაბრუნება</span>
+            <span className="sm:hidden">მთავარი</span>
           </button>
 
           <button
             type="button"
             onClick={toggleTheme}
-            className="h-10 w-10 rounded-full smart-btn-secondary inline-flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer"
+            className="h-9 w-9 sm:h-10 sm:w-10 rounded-full smart-btn-secondary inline-flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer shrink-0 touch-manipulation"
             aria-label="თემის შეცვლა"
             title="თემის შეცვლა"
           >
@@ -193,10 +194,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-3xl overflow-hidden border border-[#E1DAF2] dark:border-[#8B5CF6]/28 shadow-[0_24px_70px_rgba(33,19,61,0.1)] dark:shadow-[0_28px_80px_rgba(4,2,12,0.72)] grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#130D25]/94"
+          className="rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E1DAF2] dark:border-[#8B5CF6]/28 shadow-[0_24px_70px_rgba(33,19,61,0.1)] dark:shadow-[0_28px_80px_rgba(4,2,12,0.72)] grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#130D25]/94"
         >
           {/* Left: Login / Register Form */}
-          <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+          <div className="lg:col-span-6 p-4 sm:p-8 lg:p-10 flex flex-col justify-center">
             <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-3 mb-4">
               <BrandLogoMark size="md" />
               <div>
@@ -218,25 +219,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setMode('login');
                   setSignupDone(false);
                 }}
-                className={`min-h-[42px] rounded-lg text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer ${
+                className={`min-h-[42px] px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
                   mode === 'login'
                     ? 'bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] text-white shadow-[0_4px_16px_rgba(139,92,246,0.38)]'
                     : 'text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF]'
                 }`}
               >
-                <User className="w-4 h-4" />
+                <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>შესვლა</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('signup')}
-                className={`min-h-[42px] rounded-lg text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer ${
+                className={`min-h-[42px] px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
                   mode === 'signup'
                     ? 'bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] text-white shadow-[0_4px_16px_rgba(139,92,246,0.38)]'
                     : 'text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF]'
                 }`}
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>რეგისტრაცია</span>
               </button>
             </div>
@@ -487,13 +488,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           </div>
 
           {/* Right: Cosmic Obsidian Orbital Role Selector */}
-          <div className="lg:col-span-6 relative overflow-hidden p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF]">
+          <div className="lg:col-span-6 relative overflow-hidden p-4 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 sm:gap-6 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF]">
             <div
               className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#A855F7] to-transparent opacity-80"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl opacity-40"
+              className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full opacity-45"
               style={{ background: 'radial-gradient(circle, #8B5CF6, transparent 70%)' }}
               aria-hidden="true"
             />
@@ -531,7 +532,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 disabled={authBusy}
                 data-testid="demo-login-admin"
                 onClick={() => void handleDemoLogin('admin')}
-                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3 px-1.5 sm:py-3.5 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-2.5 sm:gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'admin' ? (
@@ -543,14 +544,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-[13px] sm:text-sm font-bold text-white truncate">
                     {demoBusyRole === 'admin'
                       ? slowAuthHint
                         ? 'სერვერი ირთვება...'
                         : 'შესვლა...'
                       : 'სასწავლო ნაწილი (ადმინი)'}
                   </div>
-                  <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
+                  <div className="text-[11px] sm:text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     admin@skola.ge · ეკატერინე მაისურაძე
                   </div>
                 </div>
@@ -562,7 +563,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 disabled={authBusy}
                 data-testid="demo-login-teacher"
                 onClick={() => void handleDemoLogin('teacher')}
-                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3 px-1.5 sm:py-3.5 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-2.5 sm:gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'teacher' ? (
@@ -574,14 +575,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-[13px] sm:text-sm font-bold text-white truncate">
                     {demoBusyRole === 'teacher'
                       ? slowAuthHint
                         ? 'სერვერი ირთვება...'
                         : 'შესვლა...'
                       : 'მასწავლებელი'}
                   </div>
-                  <div className="text-xs text-[#DDD6FE]/75 truncate mt-0.5">
+                  <div className="text-[11px] sm:text-xs text-[#DDD6FE]/75 truncate mt-0.5">
                     giorgi@skola.ge · გიორგი ბერიძე
                   </div>
                 </div>
@@ -593,7 +594,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 disabled={authBusy}
                 data-testid="demo-login-student"
                 onClick={() => void handleDemoLogin('student_parent')}
-                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3 px-1.5 sm:py-3.5 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-2.5 sm:gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'student_parent' ? (
@@ -605,7 +606,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-[13px] sm:text-sm font-bold text-white truncate">
                     {demoBusyRole === 'student_parent'
                       ? slowAuthHint
                         ? 'სერვერი ირთვება...'

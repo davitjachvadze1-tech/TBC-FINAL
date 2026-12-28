@@ -26,6 +26,7 @@ import {
   TbcLogoLink,
 } from '../components/DesignPrimitives';
 import { ProductShowcase } from '../components/ProductShowcase';
+import { PromoVideoSection } from '../components/PromoVideoSection';
 import { Role } from '../types/timetable';
 import { preloadAuthPage, preloadPortalByRole } from '../utils/routePreload';
 
@@ -152,20 +153,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
       <ConstellationBackdrop />
 
       {/* FLOATING ARCHITECTURAL TOP NAVBAR */}
-      <div className="sticky top-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
-        <header className="pointer-events-auto max-w-7xl mx-auto smart-floating-nav rounded-2xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="sticky top-0 z-40 px-2.5 sm:px-5 lg:px-6 pt-[max(0.625rem,env(safe-area-inset-top))] sm:pt-4 pointer-events-none">
+        <header className="pointer-events-auto max-w-7xl mx-auto smart-floating-nav rounded-2xl px-2.5 sm:px-5 lg:px-6 h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
           {/* Zone 1: Brand wordmark */}
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 text-sm sm:text-base font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 text-[13px] sm:text-base font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] min-w-0 shrink"
           >
             <BrandLogoMark size="sm" />
-            <span>ჭკვიანი ცხრილი</span>
+            <span className="truncate">ჭკვიანი ცხრილი</span>
           </a>
 
           {/* Zone 2: Clean single-line navigation links */}
           <nav
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5B5175] dark:text-[#A89EC4]"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-[#5B5175] dark:text-[#A89EC4]"
             aria-label="მთავარი ნავიგაცია"
           >
             {NAV_LINKS.map((link) => (
@@ -180,11 +181,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
           </nav>
 
           {/* Zone 3: Primary action + theme toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl smart-btn-secondary inline-flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer shrink-0"
+              className="hidden sm:inline-flex h-9 w-9 sm:h-10 sm:w-10 rounded-xl smart-btn-secondary items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer shrink-0 touch-manipulation"
               aria-label="თემის შეცვლა"
               title="თემის შეცვლა"
             >
@@ -197,7 +198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               onFocus={() => void preloadAuthPage()}
               onTouchStart={() => void preloadAuthPage()}
               onClick={() => onNavigateAuth('login')}
-              className="h-9 sm:h-10 px-4 sm:px-5 rounded-full smart-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-8 sm:h-10 px-3 sm:px-5 rounded-full smart-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation"
             >
               <span className="hidden sm:inline">სისტემაში შესვლა</span>
               <span className="sm:hidden">შესვლა</span>
@@ -210,7 +211,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               aria-expanded={mobileMenuOpen}
               aria-controls="landing-mobile-menu"
               aria-label={mobileMenuOpen ? 'მენიუს დახურვა' : 'მენიუს გახსნა'}
-              className="md:hidden h-9 w-9 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 bg-white dark:bg-[#21133D]/70 flex items-center justify-center text-[#140D2A] dark:text-[#F8F7FF] cursor-pointer shrink-0"
+              className="lg:hidden h-8 w-8 sm:h-10 sm:w-10 rounded-xl border border-[#E1DAF2] dark:border-[#8B5CF6]/30 bg-white dark:bg-[#21133D]/70 flex items-center justify-center text-[#140D2A] dark:text-[#F8F7FF] cursor-pointer shrink-0 touch-manipulation"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -228,7 +229,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs touch-none overscroll-none"
+              className="lg:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-xs touch-none overscroll-none"
               aria-hidden="true"
             />
             <motion.aside
@@ -237,13 +238,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="md:hidden fixed top-0 left-0 bottom-0 z-50 w-[82vw] max-w-[310px] saas-sidebar p-5 flex flex-col justify-between shadow-2xl"
+              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-[82vw] max-w-[310px] saas-sidebar px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between shadow-2xl overflow-y-auto overscroll-contain touch-pan-y"
             >
               <div className="space-y-6">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <BrandLogoMark />
-                    <span className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate">
+                    <BrandLogoMark size="sm" />
+                    <span className="text-sm sm:text-base font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate">
                       ჭკვიანი ცხრილი
                     </span>
                   </div>
@@ -327,21 +328,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
 
       <main id="top" className="relative z-10">
         {/* HERO SECTION: ARCHITECTURAL COSMIC SPLIT */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-7 pb-10 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             {/* Left Side: Strong Typographic Anchor + Luminous Horizon Rule + Focused CTA */}
             <motion.div
-              className="lg:col-span-6 space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start"
+              className="lg:col-span-6 space-y-5 sm:space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="space-y-3">
+              <div className="space-y-2.5 sm:space-y-3">
                 <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD]">
                   სასკოლო განრიგის ერთიანი ეკოსისტემა
                 </p>
 
-                <h1 className="text-[30px] sm:text-[46px] lg:text-[54px] font-extrabold tracking-tight leading-[1.16] text-balance text-[#140D2A] dark:text-[#F8F7FF]">
+                <h1 className="text-[26px] min-[380px]:text-[30px] sm:text-[46px] lg:text-[54px] font-extrabold tracking-tight leading-[1.18] text-balance text-[#140D2A] dark:text-[#F8F7FF]">
                   სკოლის ცხრილის{' '}
                   <span className="smart-gradient-text">ახალი სიზუსტე</span>{' '}
                   და წესრიგი
@@ -395,28 +396,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               </div>
 
               {/* Unboxed Hairline-Divided Campus Telemetry Strip */}
-              <div className="w-full max-w-lg pt-6 mt-2 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 grid grid-cols-3 divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/20 text-center lg:text-left">
-                <div className="pr-3 sm:pr-5">
-                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
+              <div className="w-full max-w-lg pt-5 mt-1 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 grid grid-cols-3 divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/20 text-center lg:text-left">
+                <div className="pr-1.5 sm:pr-5">
+                  <div className="text-lg min-[380px]:text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
                     {classCount}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                  <div className="text-[10px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5 leading-tight">
                     აქტიური კლასი
                   </div>
                 </div>
-                <div className="px-3 sm:px-5">
-                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
+                <div className="px-1.5 sm:px-5">
+                  <div className="text-lg min-[380px]:text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
                     {teacherCount}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                  <div className="text-[10px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5 leading-tight">
                     პედაგოგი
                   </div>
                 </div>
-                <div className="pl-3 sm:pl-5">
-                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#7C3AED] dark:text-[#C4B5FD]">
+                <div className="pl-1.5 sm:pl-5">
+                  <div className="text-lg min-[380px]:text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#7C3AED] dark:text-[#C4B5FD]">
                     {lessonCount}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                  <div className="text-[10px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5 leading-tight">
                     კვირის გაკვეთილი
                   </div>
                 </div>
@@ -456,7 +457,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                     key={cap.id}
                     type="button"
                     onClick={() => setActiveCapability(cap.id)}
-                    className={`w-full text-left py-5 px-3 sm:px-4 transition-colors cursor-pointer flex items-start gap-4 ${
+                    className={`w-full text-left py-4 px-2.5 sm:py-5 sm:px-4 transition-colors cursor-pointer flex items-start gap-3 sm:gap-4 ${
                       isSelected
                         ? 'bg-[#8B5CF6]/10 dark:bg-[#8B5CF6]/14'
                         : 'hover:bg-[#ECE8FA]/60 dark:hover:bg-[#181130]/55'
@@ -491,7 +492,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
             </div>
 
             {/* Right: Focused Architectural Live Mechanism Stage */}
-            <div className="lg:col-span-7 smart-card p-6 sm:p-8 flex flex-col justify-between">
+            <div className="lg:col-span-7 smart-card p-4 sm:p-8 flex flex-col justify-between">
               <AnimatePresence mode="wait">
                 {activeCapability === 'calendar' && (
                   <motion.div
@@ -503,8 +504,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                     className="space-y-6 h-full flex flex-col justify-between"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <span className="text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
                             01 · კვირის ბადე და კონფლიქტების შემოწმება
                           </span>
@@ -550,12 +551,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 text-xs text-[#5B5175] dark:text-[#A89EC4]">
                       <span>თითოეული ცვლილება ინახება ერთი დაწკაპუნებით გაუქმების ფუნქციით</span>
                       <button
                         type="button"
                         onClick={() => void handleQuickDemo('admin')}
-                        className="font-semibold text-[#7C3AED] dark:text-[#C4B5FD] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                        className="font-semibold text-[#7C3AED] dark:text-[#C4B5FD] hover:underline whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
                       >
                         გახსნა რედაქტორში
                       </button>
@@ -647,7 +648,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                       </div>
                     </div>
 
-                    <div className="flex items-end justify-between gap-4 h-44 pt-4 px-2 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20 pb-3">
+                    <div className="flex items-end justify-between gap-2 sm:gap-4 h-40 sm:h-44 pt-4 px-0.5 sm:px-2 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20 pb-3">
                       {[
                         { day: 'ორშაბათი', short: 'ორშ', val: 78, hours: '24 სთ' },
                         { day: 'სამშაბათი', short: 'სამ', val: 92, hours: '28 სთ' },
@@ -751,6 +752,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
           </div>
         </section>
 
+        {/* VIDEO SHOWCASE: 31-SECOND VERTICAL PRODUCT PRESENTATION */}
+        <PromoVideoSection />
+
         {/* SECTION 02: LIVE INTERACTIVE TIMETABLE WORKSPACE */}
         <section
           id="showcase"
@@ -819,7 +823,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
             ].map((portal) => (
               <div
                 key={portal.role}
-                className="p-6 sm:p-8 flex flex-col justify-between gap-7 group hover:bg-[#FAF8FF] dark:hover:bg-[#1E143B]/60 transition-colors"
+                className="p-5 sm:p-8 flex flex-col justify-between gap-6 sm:gap-7 group hover:bg-[#FAF8FF] dark:hover:bg-[#1E143B]/60 transition-colors"
               >
                 <div className="space-y-5">
                   <div className="flex items-center justify-between gap-3">
@@ -898,7 +902,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                 desc: 'პირადი კალენდრის სწრაფი სინქრონიზაცია',
               },
             ].map((item) => (
-              <div key={item.title} className="py-6 sm:px-6 first:pl-0 last:pr-0 flex items-center gap-4 group">
+              <div key={item.title} className="py-5 sm:py-6 px-0 sm:px-6 sm:first:pl-0 sm:last:pr-0 flex items-center gap-3.5 sm:gap-4 group">
                 <div className="shrink-0 transition-transform duration-200 group-hover:scale-105">
                   {item.icon}
                 </div>
@@ -915,13 +919,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
           </div>
 
           {/* Luminous Horizon Conversion Block */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF] px-6 py-10 sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF] px-5 py-8 sm:px-12 sm:py-14">
             <div
               className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#A855F7] to-transparent opacity-85"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -top-28 right-12 w-80 h-80 rounded-full blur-3xl opacity-35"
+              className="pointer-events-none absolute -top-28 right-12 w-80 h-80 rounded-full opacity-40"
               style={{ background: 'radial-gradient(circle, #8B5CF6, transparent 70%)' }}
               aria-hidden="true"
             />
@@ -969,13 +973,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
       </main>
 
       {/* Quiet Architectural Footer with 14px Horizontal TBC Logo */}
-      <footer className="relative z-10 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-white/85 dark:bg-[#090714]/92 backdrop-blur-md py-8">
+      <footer className="relative z-10 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-white/96 dark:bg-[#090714]/96 py-7 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-center sm:text-left">
             <TbcLogoLink />
             <span>© 2026 ჭკვიანი ცხრილი · სასკოლო ცხრილის მართვის სისტემა</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <a href="#capabilities" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors whitespace-nowrap">
               შესაძლებლობები
             </a>

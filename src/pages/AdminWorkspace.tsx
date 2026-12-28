@@ -427,19 +427,19 @@ export const AdminWorkspace: React.FC = () => {
       {activeTab === 'dashboard' && (
         <div className="space-y-6">
           {/* Welcome Hero Banner with Animated 3D Calendar Illustration */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-5 sm:p-8 shadow-[0_14px_48px_rgba(139,92,246,0.12)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E1DAF2] dark:border-[#8B5CF6]/28 bg-gradient-to-br from-[#F2ECFE] via-white to-[#EAE2FD] dark:from-[#1D113A] dark:via-[#130D25] dark:to-[#0C0818] p-4 sm:p-8 shadow-[0_14px_48px_rgba(139,92,246,0.12)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
             <div
-              className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-35 dark:opacity-50"
+              className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-40 dark:opacity-55"
               style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.6), transparent 70%)' }}
               aria-hidden="true"
             />
-            <div className="relative z-10 flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-              <div className="max-w-xl space-y-3.5 sm:space-y-4 text-center lg:text-left flex flex-col items-center lg:items-start">
+            <div className="relative z-10 flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+              <div className="max-w-xl space-y-3 sm:space-y-4 text-center lg:text-left flex flex-col items-center lg:items-start">
                 <p className="text-xs font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD]">
                   სასკოლო მართვის სისტემა
                 </p>
                 <div>
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-[1.2] tracking-tight">
+                  <h1 className="text-[22px] sm:text-3xl lg:text-4xl font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-[1.2] tracking-tight">
                     მოგესალმებით,{' '}
                     <span className="smart-gradient-text">
                       {currentUser?.full_name?.split(' ')[0] ?? 'ადმინ'}
@@ -671,7 +671,7 @@ export const AdminWorkspace: React.FC = () => {
                   {dataset.change_logs.map((log) => (
                     <div
                       key={log.id}
-                      className="p-3.5 rounded-xl bg-[#F5F3FC] dark:bg-[#0E091E]/85 border border-[#E1DAF2] dark:border-[#8B5CF6]/18 flex items-center justify-between gap-3"
+                      className="p-3 sm:p-3.5 rounded-xl bg-[#F5F3FC] dark:bg-[#0E091E]/85 border border-[#E1DAF2] dark:border-[#8B5CF6]/18 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <span className="w-8 h-8 rounded-lg bg-[#8B5CF6]/18 text-[#7C3AED] dark:text-[#C4B5FD] flex items-center justify-center shrink-0 mt-0.5">
@@ -690,13 +690,13 @@ export const AdminWorkspace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => undoChange(log.id)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg smart-btn-secondary text-xs font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg smart-btn-secondary text-xs font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer self-end sm:self-auto"
                         >
                           <Undo2 className="w-3.5 h-3.5" />
                           <span>გაუქმება</span>
                         </button>
                       ) : (
-                        <span className="text-[11px] text-[#5B5175] dark:text-[#A89EC4] shrink-0">
+                        <span className="text-[11px] text-[#5B5175] dark:text-[#A89EC4] shrink-0 self-end sm:self-auto">
                           გაუქმებულია
                         </span>
                       )}
@@ -707,9 +707,9 @@ export const AdminWorkspace: React.FC = () => {
             </div>
 
             {/* System Health / Broadcast Callout Card */}
-            <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#2B1466] via-[#1C0F42] to-[#11092B] p-6 text-white flex flex-col justify-between shadow-[0_18px_48px_rgba(139,92,246,0.22)]">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#2B1466] via-[#1C0F42] to-[#11092B] p-4 sm:p-6 text-white flex flex-col justify-between shadow-[0_18px_48px_rgba(139,92,246,0.22)]">
               <div
-                className="pointer-events-none absolute -bottom-16 -right-12 w-56 h-56 rounded-full blur-3xl opacity-45"
+                className="pointer-events-none absolute -bottom-16 -right-12 w-56 h-56 rounded-full opacity-50"
                 style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.75), transparent 70%)' }}
                 aria-hidden="true"
               />
@@ -750,17 +750,17 @@ export const AdminWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => exportTimetableToExcel(dataset)}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] hover:brightness-110 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
+                  className="flex-1 sm:flex-none min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] hover:brightness-110 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                 >
-                  <FileSpreadsheet className="w-4 h-4" />
+                  <FileSpreadsheet className="w-4 h-4 shrink-0" />
                   <span>Excel</span>
                 </button>
                 <button
                   type="button"
                   onClick={triggerPrintTimetable}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[40px] px-4 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Printer className="w-4 h-4" />
+                  <Printer className="w-4 h-4 shrink-0" />
                   <span>ბეჭდვა / PDF</span>
                 </button>
               </div>
@@ -820,7 +820,7 @@ export const AdminWorkspace: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <form onSubmit={handleAbsenceSubmit} className="lg:col-span-5 smart-card p-6 space-y-4">
+            <form onSubmit={handleAbsenceSubmit} className="lg:col-span-5 smart-card p-4 sm:p-6 space-y-4">
               <div className="flex items-center gap-3">
                 <WorkflowStepIcon variant="absence" size="sm" />
                 <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
@@ -846,7 +846,7 @@ export const AdminWorkspace: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="abs-date" className="block text-xs mb-1.5 text-[#5B5175] dark:text-[#A89EC4]">
                     თარიღი
