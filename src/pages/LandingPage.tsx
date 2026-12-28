@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  CheckCircle2,
+  Check,
   Loader2,
   Menu,
   Moon,
@@ -14,16 +14,16 @@ import { useApp } from '../context/AppContext';
 import {
   BentoCapabilityIcon,
   BrandLogoMark,
+  ConstellationBackdrop,
   ExcelRealLogo,
   GoogleCalendarRealLogo,
   HeroCalendarIllustration,
-  LaptopTimetableIllustration,
   PdfRealLogo,
   RolePortalIcon,
   SectionHeaderMotif,
+  StageMechanismIcon,
   TargetArrowIllustration,
   TbcLogoLink,
-  WorkflowStepIcon,
 } from '../components/DesignPrimitives';
 import { ProductShowcase } from '../components/ProductShowcase';
 import { Role } from '../types/timetable';
@@ -34,27 +34,62 @@ interface LandingPageProps {
   onQuickDemo: (role: Role) => Promise<void> | void;
 }
 
-const reveal = {
-  hidden: { opacity: 0, y: 18 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.06, duration: 0.48, ease: [0.16, 1, 0.3, 1] as const },
-  }),
-};
-
 const NAV_LINKS = [
   { href: '#capabilities', label: 'შესაძლებლობები' },
-  { href: '#showcase', label: 'დემო ხედვა' },
+  { href: '#showcase', label: 'დემო ცხრილი' },
   { href: '#roles', label: 'პორტალები' },
   { href: '#export', label: 'ექსპორტი' },
 ];
 
+type CapabilityId = 'calendar' | 'optimize' | 'workload' | 'notify';
+
+const CAPABILITIES: {
+  id: CapabilityId;
+  num: string;
+  icon: 'calendar' | 'optimize' | 'time' | 'notify';
+  title: string;
+  summary: string;
+}[] = [
+  {
+    id: 'calendar',
+    num: '01',
+    icon: 'calendar',
+    title: 'ინტერაქტიული კვირის ბადე',
+    summary:
+      'გადაიტანეთ გაკვეთილები Drag-and-Drop-ით. სისტემა მყისიერად ამოწმებს კლასის, პედაგოგისა და ოთახის თანხვედრებს.',
+  },
+  {
+    id: 'optimize',
+    num: '02',
+    icon: 'optimize',
+    title: 'ჭკვიანი ჩანაცვლების ალგორითმი',
+    summary:
+      'პედაგოგის გაცდენისას ალგორითმი ქულებით არჩევს თავისუფალ კანდიდატებს საგნის კვალიფიკაციისა და კორპუსის მიხედვით.',
+  },
+  {
+    id: 'workload',
+    num: '03',
+    icon: 'time',
+    title: 'საათობრივი დატვირთვის ბალანსი',
+    summary:
+      'აკონტროლეთ მასწავლებლების კვირეული საათები, ფანჯრები და ჩანაცვლებების სტატისტიკა ერთიან ხედვაში.',
+  },
+  {
+    id: 'notify',
+    num: '04',
+    icon: 'notify',
+    title: 'მყისიერი შეტყობინებები',
+    summary:
+      'დამტკიცებული ცვლილება მომენტალურად აისახება ყველა პორტალში და იგზავნება SMS, Push და WhatsApp არხებით.',
+  },
+];
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuickDemo }) => {
-  const { theme, toggleTheme } = useApp();
+  const { dataset, theme, toggleTheme } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoBusyRole, setDemoBusyRole] = useState<Role | null>(null);
   const [slowDemoHint, setSlowDemoHint] = useState(false);
+  const [activeCapability, setActiveCapability] = useState<CapabilityId>('calendar');
 
   useEffect(() => {
     if (!demoBusyRole) {
@@ -102,24 +137,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    preloadAuthPage();
+  }, []);
+
+  const classCount = dataset?.classes.length ?? 6;
+  const teacherCount = dataset?.teachers.length ?? 10;
+  const lessonCount = dataset?.lessons.length ?? 120;
+
   return (
     <div className="min-h-screen smart-canvas-bg relative overflow-x-clip text-[#140D2A] dark:text-[#F8F7FF]">
-      {/* Subtle architectural grid */}
+      {/* Cosmic coordinate & constellation backdrop */}
       <div className="pointer-events-none fixed inset-0 smart-canvas-grid" aria-hidden="true" />
+      <ConstellationBackdrop />
 
-      {/* Sticky Glassmorphic Top Navigation Bar */}
-      <header className="sticky top-0 z-40 saas-topbar w-full">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
-          {/* Zone 1: Brand Wordmark */}
+      {/* FLOATING ARCHITECTURAL TOP NAVBAR */}
+      <div className="sticky top-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+        <header className="pointer-events-auto max-w-7xl mx-auto smart-floating-nav rounded-2xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Brand wordmark */}
           <a
             href="#top"
-            className="inline-flex items-center gap-1.5 sm:gap-2.5 text-[13.5px] sm:text-lg font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] whitespace-nowrap min-w-0 shrink"
+            className="inline-flex items-center gap-2.5 text-sm sm:text-base font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] whitespace-nowrap shrink-0"
           >
             <BrandLogoMark size="sm" />
-            <span className="truncate">ჭკვიანი ცხრილი</span>
+            <span>ჭკვიანი ცხრილი</span>
           </a>
 
-          {/* Zone 2: Clean Single-Line Nav Links */}
+          {/* Zone 2: Clean single-line navigation links */}
           <nav
             className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5B5175] dark:text-[#A89EC4]"
             aria-label="მთავარი ნავიგაცია"
@@ -135,8 +179,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
             ))}
           </nav>
 
-          {/* Zone 3: Theme Switcher + Primary Action + Mobile Drawer Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Zone 3: Primary action + theme toggle */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -151,20 +195,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               type="button"
               onMouseEnter={() => void preloadAuthPage()}
               onFocus={() => void preloadAuthPage()}
-              onClick={() => onNavigateAuth('login')}
-              className="hidden sm:inline-flex h-10 px-5 rounded-xl smart-btn-primary text-sm font-semibold items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>სისტემაში შესვლა</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
               onTouchStart={() => void preloadAuthPage()}
               onClick={() => onNavigateAuth('login')}
-              className="sm:hidden h-9 px-2.5 rounded-xl smart-btn-primary text-xs font-semibold inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 sm:h-10 px-4 sm:px-5 rounded-full smart-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>შესვლა</span>
+              <span className="hidden sm:inline">სისტემაში შესვლა</span>
+              <span className="sm:hidden">შესვლა</span>
+              <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
             </button>
 
             <button
@@ -178,8 +215,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       {/* Mobile Slide-In Drawer */}
       <AnimatePresence>
@@ -220,13 +257,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                   </button>
                 </div>
 
-                <nav className="flex flex-col gap-1" aria-label="მობილური მენიუ">
+                <nav className="flex flex-col divide-y divide-[#E1DAF2]/60 dark:divide-[#8B5CF6]/15" aria-label="მობილური მენიუ">
                   {NAV_LINKS.map((link) => (
                     <button
                       key={link.href}
                       type="button"
                       onClick={() => handleMobileNavClick(link.href)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl text-left text-sm font-medium text-[#140D2A] dark:text-[#F8F7FF] hover:bg-[#8B5CF6]/15 flex items-center justify-between transition-colors cursor-pointer"
+                      className="w-full min-h-[46px] px-2 text-left text-sm font-medium text-[#140D2A] dark:text-[#F8F7FF] hover:text-[#7C3AED] dark:hover:text-[#C4B5FD] flex items-center justify-between transition-colors cursor-pointer"
                     >
                       <span>{link.label}</span>
                       <ArrowRight className="w-4 h-4 text-[#A855F7]" />
@@ -277,7 +314,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                     setMobileMenuOpen(false);
                     onNavigateAuth('login');
                   }}
-                  className="w-full min-h-[44px] px-4 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] px-4 rounded-full smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>სისტემაში შესვლა</span>
                   <ArrowRight className="w-4 h-4" />
@@ -289,54 +326,59 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
       </AnimatePresence>
 
       <main id="top" className="relative z-10">
-        {/* HERO SECTION */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-            {/* Left Side: Bold Headline, Copy & CTAs */}
+        {/* HERO SECTION: ARCHITECTURAL COSMIC SPLIT */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Side: Strong Typographic Anchor + Luminous Horizon Rule + Focused CTA */}
             <motion.div
-              className="lg:col-span-6 space-y-5 sm:space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start"
-              initial="hidden"
-              animate="visible"
-              variants={reveal}
-              custom={0}
+              className="lg:col-span-6 space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
-              <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD]">
-                სასკოლო განრიგის მართვის პლატფორმა
+              <div className="space-y-3">
+                <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD]">
+                  სასკოლო განრიგის ერთიანი ეკოსისტემა
+                </p>
+
+                <h1 className="text-[30px] sm:text-[46px] lg:text-[54px] font-extrabold tracking-tight leading-[1.16] text-balance text-[#140D2A] dark:text-[#F8F7FF]">
+                  სკოლის ცხრილის{' '}
+                  <span className="smart-gradient-text">ახალი სიზუსტე</span>{' '}
+                  და წესრიგი
+                </h1>
+
+                <div
+                  className="smart-horizon-bar w-24 mx-auto lg:mx-0 pt-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <p className="text-sm sm:text-base lg:text-[17px] text-[#5B5175] dark:text-[#A89EC4] max-w-xl leading-[1.7]">
+                ავტომატური ჩანაცვლებები, სასწავლო ოთახების უკონფლიქტო განაწილება და
+                მყისიერი შეტყობინებები სასწავლო ნაწილის, პედაგოგებისა და მშობლებისთვის.
               </p>
 
-              <h1 className="text-[25px] sm:text-[44px] lg:text-[54px] font-extrabold tracking-tight leading-[1.24] text-balance max-w-full text-[#140D2A] dark:text-[#F8F7FF]">
-                მართეთ სასკოლო{' '}
-                <span className="smart-gradient-text inline-block py-0.5">
-                  ცხრილი მარტივად
-                </span>{' '}
-                და ზუსტად
-              </h1>
-
-              <p className="text-[13.5px] sm:text-base lg:text-[17px] text-[#5B5175] dark:text-[#A89EC4] max-w-xl leading-[1.68] px-1 sm:px-0">
-                ავტომატური ჩანაცვლებები, ოთახების კონფლიქტის გარეშე განაწილება და მყისიერი
-                შეტყობინებები სასწავლო ნაწილისთვის, მასწავლებლებისა და მშობლებისთვის.
-              </p>
-
-              {/* CTAs */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full max-w-[320px] sm:max-w-none sm:w-auto pt-1">
+              {/* Single Dominant Pill CTA + Quiet Secondary Link Button */}
+              <div className="flex flex-col sm:flex-row items-center gap-4 pt-1 w-full sm:w-auto">
                 <button
                   type="button"
                   onMouseEnter={() => void preloadAuthPage()}
                   onFocus={() => void preloadAuthPage()}
                   onTouchStart={() => void preloadAuthPage()}
                   onClick={() => onNavigateAuth('login')}
-                  className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-6 sm:px-7 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] px-7 rounded-full smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <span>სისტემის დაწყება</span>
+                  <span>სისტემაში შესვლა</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
+
                 <button
                   type="button"
                   disabled={demoBusyRole !== null}
                   onMouseEnter={() => preloadPortalByRole('admin')}
                   onFocus={() => preloadPortalByRole('admin')}
                   onClick={() => void handleQuickDemo('admin')}
-                  className="w-full sm:w-auto min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 rounded-xl smart-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-sm font-semibold text-[#140D2A] dark:text-[#EDE9FE] hover:text-[#7C3AED] dark:hover:text-[#C4B5FD] inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   {demoBusyRole === 'admin' ? (
                     <>
@@ -346,367 +388,462 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current text-[#A855F7]" />
-                      <span>იხილეთ დემო</span>
+                      <span>იხილეთ ცოცხალი დემო</span>
                     </>
                   )}
                 </button>
               </div>
+
+              {/* Unboxed Hairline-Divided Campus Telemetry Strip */}
+              <div className="w-full max-w-lg pt-6 mt-2 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 grid grid-cols-3 divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/20 text-center lg:text-left">
+                <div className="pr-3 sm:pr-5">
+                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
+                    {classCount}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                    აქტიური კლასი
+                  </div>
+                </div>
+                <div className="px-3 sm:px-5">
+                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
+                    {teacherCount}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                    პედაგოგი
+                  </div>
+                </div>
+                <div className="pl-3 sm:pl-5">
+                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#7C3AED] dark:text-[#C4B5FD]">
+                    {lessonCount}
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
+                    კვირის გაკვეთილი
+                  </div>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Right Side: High-Resolution 3D Calendar & Clock Illustration */}
+            {/* Right Side: Classic Animated 3D Calendar & Clock Illustration */}
             <motion.div
-              className="lg:col-span-6"
-              initial={{ opacity: 0, scale: 0.94 }}
+              className="lg:col-span-6 flex items-center justify-center"
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             >
               <HeroCalendarIllustration />
             </motion.div>
           </div>
         </section>
 
-        {/* ASYMMETRIC BENTO GRID: PLATFORM CAPABILITIES */}
+        {/* SECTION 01: INTERACTIVE NUMBERED CAPABILITIES ARCHITECTURE */}
         <section
           id="capabilities"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <SectionHeaderMotif
-              eyebrow="შესაძლებლობები"
-              title="ყველაფერი, რაც სკოლის ცხრილის მართვისთვის გჭირდებათ"
-              subtitle="თითოეული მოდული შექმნილია სასწავლო ნაწილის ყოველდღიური მუშაობის დასაჩქარებლად და შეცდომების გამოსარიცხად."
-            />
-            <div className="hidden sm:flex justify-center md:justify-end shrink-0">
-              <TargetArrowIllustration />
+          <SectionHeaderMotif
+            eyebrow="სისტემის არქიტექტურა"
+            title="სასწავლო პროცესის ოთხი ძირითადი საყრდენი"
+            subtitle="აირჩიეთ მოდული და იხილეთ, როგორ ამარტივებს პლატფორმა სკოლის ყოველდღიურ დაგეგმვას."
+          />
+
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            {/* Left: Interactive Numbered Editorial Index */}
+            <div className="lg:col-span-5 divide-y divide-[#E1DAF2] dark:divide-[#8B5CF6]/20 border-y border-[#E1DAF2] dark:border-[#8B5CF6]/20 flex flex-col justify-between">
+              {CAPABILITIES.map((cap) => {
+                const isSelected = cap.id === activeCapability;
+                return (
+                  <button
+                    key={cap.id}
+                    type="button"
+                    onClick={() => setActiveCapability(cap.id)}
+                    className={`w-full text-left py-5 px-3 sm:px-4 transition-colors cursor-pointer flex items-start gap-4 ${
+                      isSelected
+                        ? 'bg-[#8B5CF6]/10 dark:bg-[#8B5CF6]/14'
+                        : 'hover:bg-[#ECE8FA]/60 dark:hover:bg-[#181130]/55'
+                    }`}
+                  >
+                    <div className="shrink-0 pt-0.5">
+                      <BentoCapabilityIcon variant={cap.icon} size="sm" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-base sm:text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                          <span className="font-mono text-xs text-[#7C3AED] dark:text-[#C4B5FD] mr-1.5 tabular-nums">
+                            {cap.num}.
+                          </span>
+                          {cap.title}
+                        </h3>
+                        <ArrowRight
+                          className={`w-4 h-4 shrink-0 transition-transform ${
+                            isSelected
+                              ? 'text-[#A855F7] translate-x-0.5'
+                              : 'text-[#5B5175]/50 dark:text-[#A89EC4]/45'
+                          }`}
+                        />
+                      </div>
+                      <p className="mt-1.5 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
+                        {cap.summary}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          </div>
 
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Bento 1 */}
-            <motion.article
-              className="lg:col-span-7 smart-card smart-card-hover card-accent-indigo p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={reveal}
-              custom={0}
-            >
-              <div className="flex items-start gap-4">
-                <div className="transition-transform duration-300 group-hover:scale-105 shrink-0">
-                  <BentoCapabilityIcon variant="calendar" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    ინტერაქტიული კალენდრის მართვა
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed max-w-lg">
-                    გადაიტანეთ გაკვეთილები Drag-and-Drop-ით. სისტემა მყისიერად ამოწმებს მასწავლებლის,
-                    კლასისა და ოთახის თანხვედრებს და ინახავს ცვლილებების ისტორიას.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#F5F3FC] dark:bg-[#090714]/65 border border-[#E1DAF2] dark:border-[#8B5CF6]/20 p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                {[
-                  { slot: 'I · 09:00', subj: 'მათემატიკა', cls: '9ბ', state: '204 ოთ.', tone: 'border-[#8B5CF6]/45 bg-[#8B5CF6]/15' },
-                  { slot: 'II · 09:55', subj: 'ფიზიკა', cls: '10ა', state: 'ლაბ. 1', tone: 'border-blue-400/40 bg-blue-500/14' },
-                  { slot: 'III · 10:50', subj: 'ქართული', cls: '9ბ', state: 'უკონფლიქტო', tone: 'border-emerald-400/40 bg-emerald-500/14' },
-                ].map((card) => (
-                  <div key={card.slot} className={`rounded-xl border p-3 ${card.tone}`}>
-                    <div className="text-[10px] font-mono tabular-nums text-[#5B5175] dark:text-[#C4B5FD]">
-                      {card.slot}
+            {/* Right: Focused Architectural Live Mechanism Stage */}
+            <div className="lg:col-span-7 smart-card p-6 sm:p-8 flex flex-col justify-between">
+              <AnimatePresence mode="wait">
+                {activeCapability === 'calendar' && (
+                  <motion.div
+                    key="calendar"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-6 h-full flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+                            01 · კვირის ბადე და კონფლიქტების შემოწმება
+                          </span>
+                          <span className="text-xs font-mono tabular-nums text-[#5B5175] dark:text-[#A89EC4]">
+                            I–VII გაკვეთილი
+                          </span>
+                        </div>
+                        <h4 className="mt-2 text-xl font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                          მყისიერი გადატანა გადაფარვის გარეშე
+                        </h4>
+                        <div className="smart-horizon-bar w-16 mt-3" aria-hidden="true" />
+                      </div>
+                      <div className="hidden sm:block shrink-0">
+                        <StageMechanismIcon variant="grid_drag" />
+                      </div>
                     </div>
-                    <div className="text-xs font-bold text-[#140D2A] dark:text-[#F8F7FF] mt-1 truncate">
-                      {card.subj}
-                    </div>
-                    <div className="text-[10px] text-[#5B5175] dark:text-[#A89EC4] mt-0.5 truncate">
-                      {card.cls} · {card.state}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.article>
 
-            {/* Bento 2 */}
-            <motion.article
-              className="lg:col-span-5 smart-card smart-card-hover card-accent-cyan p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={reveal}
-              custom={1}
-            >
-              <div className="flex items-start gap-4">
-                <div className="transition-transform duration-300 group-hover:scale-105 shrink-0">
-                  <BentoCapabilityIcon variant="optimize" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    ავტომატური ოპტიმიზაცია
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
-                    გაცდენისას ალგორითმი არჩევს საუკეთესო კანდიდატებს კვალიფიკაციის, კორპუსისა და დატვირთვის მიხედვით.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#F5F3FC] dark:bg-[#090714]/65 border border-[#E1DAF2] dark:border-[#8B5CF6]/20 p-4 space-y-3">
-                {[
-                  { name: 'გიორგი ბერიძე', score: 96, bar: 'bg-gradient-to-r from-[#8B5CF6] to-[#A855F7]' },
-                  { name: 'ნინო გელაშვილი', score: 88, bar: 'bg-gradient-to-r from-cyan-500 to-blue-500' },
-                  { name: 'დავით კაპანაძე', score: 81, bar: 'bg-gradient-to-r from-emerald-500 to-teal-500' },
-                ].map((cand) => (
-                  <div key={cand.name} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="font-medium text-[#140D2A] dark:text-[#F8F7FF] truncate">
-                        {cand.name}
-                      </span>
-                      <span className="font-mono tabular-nums font-bold text-[#7C3AED] dark:text-[#C4B5FD] shrink-0">
-                        {cand.score}%
-                      </span>
+                    <div className="divide-y divide-[#E1DAF2] dark:divide-[#8B5CF6]/18 border-y border-[#E1DAF2] dark:border-[#8B5CF6]/18">
+                      {[
+                        { time: '09:00', subj: 'მათემატიკა', cls: '9ბ კლასი', room: 'ოთახი 204', status: 'დადასტურებული' },
+                        { time: '09:55', subj: 'ფიზიკა', cls: '10ა კლასი', room: 'ლაბორატორია 1', status: 'უკონფლიქტო' },
+                        { time: '10:50', subj: 'ქართული ენა', cls: '9ბ კლასი', room: 'ოთახი 105', status: 'ისტორიაში შენახული' },
+                        { time: '11:45', subj: 'ინგლისური ენა', cls: '8ა კლასი', room: 'ოთახი 301', status: 'გეგმიური' },
+                      ].map((row) => (
+                        <div key={row.time} className="py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <span className="font-mono tabular-nums font-semibold text-[#7C3AED] dark:text-[#C4B5FD] w-12 shrink-0">
+                              {row.time}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate">
+                                {row.subj}
+                              </div>
+                              <div className="text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                                {row.cls} · {row.room}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-xs font-medium text-emerald-600 dark:text-emerald-300">
+                            {row.status}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                    <div className="h-2 rounded-full bg-[#E1DAF2] dark:bg-[#21133D] overflow-hidden">
-                      <div className={`h-full rounded-full ${cand.bar}`} style={{ width: `${cand.score}%` }} />
+
+                    <div className="flex items-center justify-between gap-4 text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                      <span>თითოეული ცვლილება ინახება ერთი დაწკაპუნებით გაუქმების ფუნქციით</span>
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickDemo('admin')}
+                        className="font-semibold text-[#7C3AED] dark:text-[#C4B5FD] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        გახსნა რედაქტორში
+                      </button>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </motion.article>
+                  </motion.div>
+                )}
 
-            {/* Bento 3 */}
-            <motion.article
-              className="lg:col-span-5 smart-card smart-card-hover card-accent-emerald p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={reveal}
-              custom={2}
-            >
-              <div className="flex items-start gap-4">
-                <div className="transition-transform duration-300 group-hover:scale-105 shrink-0">
-                  <BentoCapabilityIcon variant="time" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    დასწრება და დროის აღრიცხვა
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
-                    აკონტროლეთ მასწავლებლების კვირეული საათები, გაცდენები და ჩანაცვლებების სტატისტიკა ერთიან ხედვაში.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#F5F3FC] dark:bg-[#090714]/65 border border-[#E1DAF2] dark:border-[#8B5CF6]/20 p-4">
-                <div className="flex items-end justify-between gap-3 h-24 pt-2">
-                  {[
-                    { day: 'ორშ', val: 78 },
-                    { day: 'სამ', val: 92 },
-                    { day: 'ოთხ', val: 68 },
-                    { day: 'ხუთ', val: 86 },
-                    { day: 'პარ', val: 74 },
-                  ].map((bar, idx) => (
-                    <div key={bar.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                      <div
-                        className={`w-full rounded-t-lg transition-all ${
-                          idx === 1
-                            ? 'bg-gradient-to-t from-[#8B5CF6] to-[#C084FC] shadow-[0_0_16px_rgba(168,85,247,0.45)]'
-                            : 'bg-[#8B5CF6]/35'
-                        }`}
-                        style={{ height: `${bar.val}%` }}
-                      />
-                      <span className="text-[10px] text-[#5B5175] dark:text-[#A89EC4] font-medium">
-                        {bar.day}
-                      </span>
+                {activeCapability === 'optimize' && (
+                  <motion.div
+                    key="optimize"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-6 h-full flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+                          02 · კანდიდატების რანჟირების ალგორითმი
+                        </span>
+                        <h4 className="mt-2 text-xl font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                          შემცვლელი პედაგოგის ზუსტი შერჩევა წამებში
+                        </h4>
+                        <div className="smart-horizon-bar w-16 mt-3" aria-hidden="true" />
+                      </div>
+                      <div className="hidden sm:block shrink-0">
+                        <StageMechanismIcon variant="candidate_rank" />
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </motion.article>
 
-            {/* Bento 4 */}
-            <motion.article
-              className="lg:col-span-7 smart-card smart-card-hover card-accent-amber p-6 sm:p-7 flex flex-col justify-between gap-6 group"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={reveal}
-              custom={3}
-            >
-              <div className="flex items-start gap-4">
-                <div className="transition-transform duration-300 group-hover:scale-105 shrink-0">
-                  <BentoCapabilityIcon variant="notify" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    შეტყობინებები რეალურ დროში
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed max-w-lg">
-                    დამტკიცებული ცვლილება მყისიერად აისახება ყველა პორტალში და იგზავნება
-                    SMS, Push და WhatsApp არხებით მშობლებისა და პედაგოგებისთვის.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#F5F3FC] dark:bg-[#090714]/65 border border-[#E1DAF2] dark:border-[#8B5CF6]/20 divide-y divide-[#E1DAF2] dark:divide-[#8B5CF6]/15 overflow-hidden">
-                {[
-                  { channel: 'WhatsApp', tone: 'text-emerald-600 dark:text-emerald-300', msg: '9ბ კლასში II გაკვეთილზე შეცვლილია პედაგოგი (ოთახი 204)', time: '09:14' },
-                  { channel: 'SMS', tone: 'text-[#7C3AED] dark:text-[#C4B5FD]', msg: 'მშობლებს გაეგზავნათ განახლებული ხუთშაბათის ცხრილი', time: '09:14' },
-                  { channel: 'Push', tone: 'text-amber-600 dark:text-amber-300', msg: 'გიორგი ბერიძეს დაემატა ჩანაცვლების გაკვეთილი', time: '09:15' },
-                ].map((item) => (
-                  <div key={item.channel} className="px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
-                    <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
-                      <span className={`text-[11px] font-bold w-16 shrink-0 ${item.tone}`}>
-                        {item.channel}
-                      </span>
-                      <span className="text-xs text-[#140D2A] dark:text-[#F8F7FF] leading-snug sm:truncate">
-                        {item.msg}
-                      </span>
+                    <div className="space-y-4">
+                      {[
+                        { name: 'გიორგი ბერიძე', meta: 'მათემატიკა · კორპუსი A · თავისუფალი ფანჯარა', score: 96, bar: 'from-[#8B5CF6] to-[#A855F7]' },
+                        { name: 'ნინო გელაშვილი', meta: 'მათემატიკა · დაბალი კვირეული დატვირთვა', score: 88, bar: 'from-cyan-500 to-blue-500' },
+                        { name: 'დავით კაპანაძე', meta: 'მონათესავე საგანი · კორპუსი A', score: 81, bar: 'from-emerald-500 to-teal-500' },
+                      ].map((cand) => (
+                        <div key={cand.name} className="space-y-2 pb-3 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/18 last:border-b-0">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <div>
+                              <div className="text-sm font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                                {cand.name}
+                              </div>
+                              <div className="text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                                {cand.meta}
+                              </div>
+                            </div>
+                            <span className="text-sm font-mono font-bold tabular-nums text-[#7C3AED] dark:text-[#C4B5FD] shrink-0">
+                              {cand.score}%
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-[#ECE8FA] dark:bg-[#090714] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full bg-gradient-to-r ${cand.bar}`}
+                              style={{ width: `${cand.score}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <span className="text-[11px] font-mono tabular-nums text-[#5B5175] dark:text-[#A89EC4] shrink-0 self-end sm:self-auto">
-                      {item.time}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </motion.article>
+
+                    <div className="text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                      ქულები ითვლება საგნის პროფილის, თავისუფალი ფანჯრისა და კვირის დატვირთვის მიხედვით
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeCapability === 'workload' && (
+                  <motion.div
+                    key="workload"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-6 h-full flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+                          03 · კვირის დატვირთვა და საათების ანალიტიკა
+                        </span>
+                        <h4 className="mt-2 text-xl font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                          სწორი განაწილება სასწავლო დღეების მიხედვით
+                        </h4>
+                        <div className="smart-horizon-bar w-16 mt-3" aria-hidden="true" />
+                      </div>
+                      <div className="hidden sm:block shrink-0">
+                        <StageMechanismIcon variant="balance_scale" />
+                      </div>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-4 h-44 pt-4 px-2 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20 pb-3">
+                      {[
+                        { day: 'ორშაბათი', short: 'ორშ', val: 78, hours: '24 სთ' },
+                        { day: 'სამშაბათი', short: 'სამ', val: 92, hours: '28 სთ' },
+                        { day: 'ოთხშაბათი', short: 'ოთხ', val: 68, hours: '21 სთ' },
+                        { day: 'ხუთშაბათი', short: 'ხუთ', val: 86, hours: '26 სთ' },
+                        { day: 'პარასკევი', short: 'პარ', val: 74, hours: '21 სთ' },
+                      ].map((bar, idx) => (
+                        <div key={bar.short} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                          <span className="text-[11px] font-mono tabular-nums text-[#5B5175] dark:text-[#C4B5FD]">
+                            {bar.hours}
+                          </span>
+                          <div
+                            className={`w-full max-w-[54px] rounded-t-xl transition-all ${
+                              idx === 1
+                                ? 'bg-gradient-to-t from-[#7C3AED] to-[#C084FC] shadow-[0_0_20px_rgba(168,85,247,0.4)]'
+                                : 'bg-[#8B5CF6]/32 dark:bg-[#8B5CF6]/40'
+                            }`}
+                            style={{ height: `${bar.val}%` }}
+                          />
+                          <span className="text-xs font-medium text-[#5B5175] dark:text-[#A89EC4]">
+                            {bar.short}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                      მძიმე საგნების კვირეული ბალანსი და პედაგოგების მაქსიმალური ლიმიტების კონტროლი
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeCapability === 'notify' && (
+                  <motion.div
+                    key="notify"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-6 h-full flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="text-xs font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+                          04 · მყისიერი არხები სკოლის საზოგადოებისთვის
+                        </span>
+                        <h4 className="mt-2 text-xl font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                          ცვლილება მომენტალურად მიდის მშობლებთან და პედაგოგებთან
+                        </h4>
+                        <div className="smart-horizon-bar w-16 mt-3" aria-hidden="true" />
+                      </div>
+                      <div className="hidden sm:block shrink-0">
+                        <StageMechanismIcon variant="channels_hub" />
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-[#E1DAF2] dark:divide-[#8B5CF6]/18 border-y border-[#E1DAF2] dark:border-[#8B5CF6]/18">
+                      {[
+                        {
+                          channel: 'WhatsApp',
+                          tone: 'text-emerald-600 dark:text-emerald-300',
+                          msg: '9ბ კლასში II გაკვეთილზე შეცვლილია პედაგოგი (ოთახი 204)',
+                          time: '09:14',
+                        },
+                        {
+                          channel: 'SMS',
+                          tone: 'text-[#7C3AED] dark:text-[#C4B5FD]',
+                          msg: 'მშობლებს გაეგზავნათ განახლებული ხუთშაბათის ცხრილი',
+                          time: '09:14',
+                        },
+                        {
+                          channel: 'Push',
+                          tone: 'text-amber-600 dark:text-amber-300',
+                          msg: 'გიორგი ბერიძეს დაემატა ჩანაცვლების გაკვეთილი 10ა კლასში',
+                          time: '09:15',
+                        },
+                      ].map((item) => (
+                        <div key={item.channel} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                            <span className={`text-xs font-bold w-20 shrink-0 ${item.tone}`}>
+                              {item.channel}
+                            </span>
+                            <span className="text-xs sm:text-sm text-[#140D2A] dark:text-[#F8F7FF]">
+                              {item.msg}
+                            </span>
+                          </div>
+                          <span className="text-xs font-mono tabular-nums text-[#5B5175] dark:text-[#A89EC4] shrink-0">
+                            {item.time}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="text-xs text-[#5B5175] dark:text-[#A89EC4]">
+                      ყველა გაგზავნილი შეტყობინება ინახება სასწავლო ნაწილის ჟურნალში
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </section>
 
-        {/* PRODUCT SHOWCASE SECTION */}
+        {/* SECTION 02: LIVE INTERACTIVE TIMETABLE WORKSPACE */}
         <section
           id="showcase"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
         >
           <SectionHeaderMotif
-            eyebrow="პროდუქტის დემონსტრაცია"
-            title="იხილეთ, როგორ მუშაობს პლატფორმა რეალურ დროში"
-            subtitle="აირჩიეთ კლასი და დააწკაპუნეთ ნებისმიერ გაკვეთილს დეტალური ინფორმაციის სანახავად."
+            eyebrow="ინტერაქტიული მოდელი"
+            title="დააკვირდით ცხრილს რეალურ დროში"
+            subtitle="აირჩიეთ კლასი და დააწკაპუნეთ ნებისმიერ გაკვეთილს პედაგოგის, ოთახისა და სტატუსის სანახავად."
             align="center"
             className="mb-12"
           />
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            variants={reveal}
-          >
-            <ProductShowcase onOpenAdmin={() => void handleQuickDemo('admin')} />
-          </motion.div>
+          <ProductShowcase onOpenAdmin={() => void handleQuickDemo('admin')} />
         </section>
 
-        {/* WORKFLOW SECTION */}
-        <section
-          id="workflow"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
-        >
-          <SectionHeaderMotif
-            eyebrow="სამუშაო პროცესი"
-            title="გაცდენიდან განახლებულ ცხრილამდე ოთხ ნაბიჯში"
-          />
-
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              { num: '01', variant: 'absence' as const, title: 'გაცდენის მოთხოვნა', desc: 'მასწავლებელი ან სასწავლო ნაწილი უთითებს თარიღს, საათებსა და მიზეზს.', tone: 'text-[#A855F7]', accent: 'card-accent-indigo' },
-              { num: '02', variant: 'match' as const, title: 'ვარიანტების შერჩევა', desc: 'სისტემა პოულობს თავისუფალ პედაგოგებსა და ოთახებს ქულების მიხედვით.', tone: 'text-blue-400', accent: 'card-accent-blue' },
-              { num: '03', variant: 'approve' as const, title: 'სწრაფი დამტკიცება', desc: 'ადმინისტრატორი ერთი დაწკაპუნებით ადასტურებს ოპტიმალურ შეთავაზებას.', tone: 'text-emerald-400', accent: 'card-accent-emerald' },
-              { num: '04', variant: 'balance' as const, title: 'ავტომატური ბალანსი', desc: 'ცხრილი ნახლდება რეალურ დროში და საათობრივი დატვირთვა ითვლება ავტომატურად.', tone: 'text-amber-400', accent: 'card-accent-amber' },
-            ].map((step, idx) => (
-              <motion.div
-                key={step.num}
-                className={`smart-card smart-card-hover ${step.accent} p-6 flex flex-col gap-4 group`}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                variants={reveal}
-                custom={idx}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="transition-transform duration-300 group-hover:scale-105">
-                    <WorkflowStepIcon variant={step.variant} />
-                  </div>
-                  <span className={`text-sm font-mono tabular-nums font-extrabold ${step.tone}`}>
-                    {step.num}
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
-                    {step.desc}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* ROLES & PORTALS */}
+        {/* SECTION 03: THREE SCHOOL PORTALS MONOLITH TRIPTYCH */}
         <section
           id="roles"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
         >
           <SectionHeaderMotif
-            eyebrow="როლური წვდომა"
-            title="სამი პორტალი თითოეული მომხმარებლისთვის"
-            subtitle="უსაფრთხო, როლზე მორგებული ინტერფეისი სასწავლო ნაწილისთვის, მასწავლებლებისა და მოსწავლეებისთვის."
+            eyebrow="როლური პორტალები"
+            title="სამი სივრცე სკოლის თითოეული მონაწილისთვის"
+            subtitle="მკაფიო პასუხისმგებლობები და გამარტივებული წვდომა სასწავლო ნაწილის, მასწავლებლებისა და ოჯახებისთვის."
           />
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="mt-12 smart-card overflow-hidden grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/20">
             {[
               {
                 role: 'admin' as Role,
-                accent: 'card-accent-indigo',
-                checkTone: 'text-[#A855F7]',
+                index: '01',
                 title: 'სასწავლო ნაწილი',
+                desc: 'სრული კონტროლი კვირის ცხრილზე, ჩანაცვლებებსა და კლასების განაწილებაზე.',
                 items: [
                   'Drag-and-Drop რედაქტორი კონფლიქტების შემოწმებით',
                   'ჩანაცვლების დამტკიცება და ცვლილებების ისტორია',
-                  'საათობრივი დატვირთვის ანალიტიკა და მომხმარებლები',
+                  'დატვირთვის ანალიტიკა და რეგისტრაციების მართვა',
                 ],
                 cta: 'ადმინის პანელის გახსნა',
               },
               {
                 role: 'teacher' as Role,
-                accent: 'card-accent-emerald',
-                checkTone: 'text-emerald-400',
+                index: '02',
                 title: 'მასწავლებელი',
+                desc: 'პირადი კვირის განრიგი, თავისუფალი ფანჯრების მონიშვნა და გაცდენების გაგზავნა.',
                 items: [
-                  'საკუთარი კვირის ცხრილი და თავისუფალი ფანჯრები',
-                  'გაცდენის და ჩანაცვლების მოთხოვნების მართვა',
+                  'საკუთარი გაკვეთილებისა და კორპუსების ზუსტი ხედი',
+                  'გაცდენის განაცხადი და ჩანაცვლების შეტყობინება',
                   'Google Calendar და iCal (.ics) სინქრონიზაცია',
                 ],
                 cta: 'მასწავლებლის კაბინეტი',
               },
               {
                 role: 'student_parent' as Role,
-                accent: 'card-accent-amber',
-                checkTone: 'text-amber-400',
+                index: '03',
                 title: 'მოსწავლე და მშობელი',
+                desc: 'კლასის სუფთა ყოველდღიური ცხრილი ოთახების ნომრებითა და ცვლილებებით.',
                 items: [
-                  'დღის და კვირის სუფთა ცხრილი ოთახებით',
-                  'ჩანაცვლებული გაკვეთილების მკაფიო ჩვენება',
-                  'მობილურზე სრულად მორგებული კითხვადი ხედვა',
+                  'დღის და კვირის განრიგი მობილურსა და დესკტოპზე',
+                  'ჩანაცვლებული გაკვეთილების მკაფიო გამოყოფა',
+                  'მნიშვნელოვანი სასკოლო განახლებების მიღება',
                 ],
-                cta: 'მოსწავლის ხედვა',
+                cta: 'მოსწავლის პორტალი',
               },
             ].map((portal) => (
               <div
                 key={portal.role}
-                className={`smart-card smart-card-hover ${portal.accent} p-6 sm:p-7 flex flex-col justify-between gap-6 group`}
+                className="p-6 sm:p-8 flex flex-col justify-between gap-7 group hover:bg-[#FAF8FF] dark:hover:bg-[#1E143B]/60 transition-colors"
               >
-                <div className="space-y-4">
-                  <div className="transition-transform duration-300 group-hover:scale-105 group-hover:-translate-y-0.5 inline-block">
-                    <RolePortalIcon role={portal.role} />
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-mono font-bold tabular-nums text-[#7C3AED] dark:text-[#C4B5FD]">
+                      {portal.index}
+                    </span>
+                    <div className="transition-transform duration-300 group-hover:scale-105">
+                      <RolePortalIcon role={portal.role} />
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
-                    {portal.title}
-                  </h3>
-                  <ul className="space-y-2.5 text-sm text-[#5B5175] dark:text-[#A89EC4]">
+
+                  <div>
+                    <h3 className="text-xl font-bold text-[#140D2A] dark:text-[#F8F7FF]">
+                      {portal.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
+                      {portal.desc}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-2.5 pt-2 border-t border-[#E1DAF2]/70 dark:border-[#8B5CF6]/16 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
                     {portal.items.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
-                        <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${portal.checkTone}`} />
+                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#7C3AED] dark:text-[#C4B5FD]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -716,8 +853,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                 <button
                   type="button"
                   disabled={demoBusyRole !== null}
+                  onMouseEnter={() => preloadPortalByRole(portal.role)}
                   onClick={() => void handleQuickDemo(portal.role)}
-                  className="min-h-[44px] w-full px-4 py-2 rounded-xl smart-btn-secondary text-sm font-semibold disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="min-h-[44px] w-full px-5 py-2.5 rounded-full smart-btn-secondary text-xs sm:text-sm font-semibold disabled:opacity-60 cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   {demoBusyRole === portal.role ? (
                     <>
@@ -727,7 +865,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
                   ) : (
                     <>
                       <span>{portal.cta}</span>
-                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                     </>
                   )}
                 </button>
@@ -736,35 +874,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
           </div>
         </section>
 
-        {/* EXPORT & FINAL CTA */}
+        {/* SECTION 04: EXPORT FORMATS RAIL + COSMIC HORIZON CONVERSION BAND */}
         <section
           id="export"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pb-24 space-y-12 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pb-24 space-y-14 border-t border-[#E1DAF2]/80 dark:border-[#8B5CF6]/18"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {/* Clean Horizontal Export Rail (no duplicated stacked card chrome) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E1DAF2] dark:divide-[#8B5CF6]/20 border-y border-[#E1DAF2] dark:border-[#8B5CF6]/20">
             {[
               {
-                icon: <PdfRealLogo className="w-11 h-11" />,
+                icon: <PdfRealLogo className="w-10 h-10" />,
                 title: 'PDF და ბეჭდვა',
                 desc: 'კლასებისა და პედაგოგების მზა ფორმატები',
               },
               {
-                icon: <ExcelRealLogo className="w-11 h-11" />,
+                icon: <ExcelRealLogo className="w-10 h-10" />,
                 title: 'Excel ექსპორტი',
                 desc: 'სრული ცხრილი და დატვირთვა .xlsx ფაილში',
               },
               {
-                icon: <GoogleCalendarRealLogo className="w-11 h-11" />,
+                icon: <GoogleCalendarRealLogo className="w-10 h-10" />,
                 title: 'Google Calendar & iCal',
                 desc: 'პირადი კალენდრის სწრაფი სინქრონიზაცია',
               },
             ].map((item) => (
-              <div key={item.title} className="smart-card smart-card-hover p-5 flex items-center gap-4 group">
-                <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+              <div key={item.title} className="py-6 sm:px-6 first:pl-0 last:pr-0 flex items-center gap-4 group">
+                <div className="shrink-0 transition-transform duration-200 group-hover:scale-105">
                   {item.icon}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#140D2A] dark:text-[#F8F7FF]">
+                  <div className="text-sm sm:text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                     {item.title}
                   </div>
                   <div className="text-xs text-[#5B5175] dark:text-[#A89EC4] mt-0.5">
@@ -775,63 +914,75 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onQuic
             ))}
           </div>
 
-          {/* Luminous Purple CTA Card with animated 3D Laptop Timetable */}
-          <div className="rounded-3xl bg-gradient-to-br from-[#2B1466] via-[#1B0E40] to-[#130D25] border border-[#8B5CF6]/40 text-[#F8F7FF] p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_20px_60px_rgba(139,92,246,0.25)]">
+          {/* Luminous Horizon Conversion Block */}
+          <div className="relative overflow-hidden rounded-3xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF] px-6 py-10 sm:px-12 sm:py-14">
             <div
-              className="pointer-events-none absolute -top-24 right-1/4 w-[280px] sm:w-[480px] h-56 rounded-full blur-3xl opacity-45"
-              style={{ background: 'radial-gradient(circle, #A855F7, transparent 70%)' }}
+              className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#A855F7] to-transparent opacity-85"
               aria-hidden="true"
             />
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 text-center lg:text-left">
-                <h2 className="text-xl sm:text-3xl font-extrabold text-white text-balance leading-[1.28]">
-                  მზად ხართ სკოლის ცხრილის გასამარტივებლად?
-                </h2>
-                <p className="mt-3 text-sm sm:text-base text-[#DDD6FE]/80 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                  შედით დემო გარემოში ან დაარეგისტრირეთ ახალი მშობლისა თუ მოსწავლის ანგარიში.
-                </p>
-                <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateAuth('login')}
-                    className="w-full sm:w-auto min-h-[48px] px-7 rounded-xl smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>სისტემაში შესვლა</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateAuth('signup')}
-                    className="w-full sm:w-auto min-h-[48px] px-6 rounded-xl bg-white/10 hover:bg-white/18 border border-white/25 text-white text-sm font-semibold cursor-pointer transition-colors"
-                  >
-                    მშობლის / მოსწავლის რეგისტრაცია
-                  </button>
+            <div
+              className="pointer-events-none absolute -top-28 right-12 w-80 h-80 rounded-full blur-3xl opacity-35"
+              style={{ background: 'radial-gradient(circle, #8B5CF6, transparent 70%)' }}
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="flex flex-col sm:flex-row items-center lg:items-center gap-6 text-center lg:text-left">
+                <div className="hidden md:flex shrink-0">
+                  <TargetArrowIllustration />
+                </div>
+                <div className="max-w-xl space-y-3">
+                  <span className="text-xs font-semibold tracking-wide text-[#C4B5FD]">
+                    მზად არის სკოლის დანერგვისთვის
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight text-balance">
+                    მოაწესრიგეთ სასკოლო განრიგი დღესვე
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#DDD6FE]/80 leading-relaxed">
+                    შედით სისტემაში არსებული როლით ან გაგზავნეთ მშობლისა და მოსწავლის რეგისტრაცია.
+                  </p>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 flex justify-center">
-                <LaptopTimetableIllustration />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onMouseEnter={() => void preloadAuthPage()}
+                  onClick={() => onNavigateAuth('login')}
+                  className="min-h-[48px] px-7 rounded-full smart-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>სისტემაში შესვლა</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onMouseEnter={() => void preloadAuthPage()}
+                  onClick={() => onNavigateAuth('signup')}
+                  className="min-h-[48px] px-6 rounded-full bg-white/10 hover:bg-white/18 border border-white/22 text-white text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  რეგისტრაცია
+                </button>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Modern Footer with Official TBC Logo */}
-      <footer className="relative z-10 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-white/80 dark:bg-[#090714]/90 backdrop-blur-md py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#5B5175] dark:text-[#A89EC4]">
+      {/* Quiet Architectural Footer with 14px Horizontal TBC Logo */}
+      <footer className="relative z-10 border-t border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-white/85 dark:bg-[#090714]/92 backdrop-blur-md py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#5B5175] dark:text-[#A89EC4]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
             <TbcLogoLink />
             <span>© 2026 ჭკვიანი ცხრილი · სასკოლო ცხრილის მართვის სისტემა</span>
           </div>
           <div className="flex items-center gap-6">
-            <a href="#capabilities" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors">
+            <a href="#capabilities" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors whitespace-nowrap">
               შესაძლებლობები
             </a>
-            <a href="#showcase" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors">
-              დემო ხედვა
+            <a href="#showcase" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors whitespace-nowrap">
+              დემო ცხრილი
             </a>
-            <a href="#roles" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors">
+            <a href="#roles" className="hover:text-[#140D2A] dark:hover:text-[#F8F7FF] transition-colors whitespace-nowrap">
               პორტალები
             </a>
           </div>

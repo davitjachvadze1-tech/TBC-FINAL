@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Atom,
@@ -17,6 +17,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { AccentColor } from '../context/AppContext';
+import tbcLogoUrl from '../assets/tbc-logo.png';
 
 const BADGE_STYLES: Record<AccentColor, string> = {
   violet:
@@ -68,8 +69,19 @@ export const KpiSparkCard: React.FC<{
   sublabel?: string;
   badgeText?: string;
   badgeTone?: 'positive' | 'negative' | 'neutral';
+  bareIcon?: boolean;
   onClick?: () => void;
-}> = ({ icon, color, value, label, sublabel, badgeText, badgeTone = 'neutral', onClick }) => {
+}> = ({
+  icon,
+  color,
+  value,
+  label,
+  sublabel,
+  badgeText,
+  badgeTone = 'neutral',
+  bareIcon = false,
+  onClick,
+}) => {
   const palette = {
     violet: {
       iconBg: 'bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white shadow-[0_6px_18px_rgba(139,92,246,0.45)]',
@@ -112,10 +124,10 @@ export const KpiSparkCard: React.FC<{
   const gradId = React.useId();
   const badgeClass =
     badgeTone === 'positive'
-      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+      ? 'text-emerald-600 dark:text-emerald-300'
       : badgeTone === 'negative'
-        ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30'
-        : 'bg-[#8B5CF6]/15 text-[#7C3AED] dark:text-[#C4B5FD] border-[#8B5CF6]/30';
+        ? 'text-rose-600 dark:text-rose-300'
+        : 'text-[#7C3AED] dark:text-[#C4B5FD]';
 
   const Wrapper = onClick ? 'button' : 'div';
 
@@ -129,9 +141,13 @@ export const KpiSparkCard: React.FC<{
     >
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${palette.iconBg}`}>
-            {icon}
-          </div>
+          {bareIcon ? (
+            <div className="shrink-0 flex items-center justify-center">{icon}</div>
+          ) : (
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${palette.iconBg}`}>
+              {icon}
+            </div>
+          )}
           <div className="min-w-0">
             <div className="text-2xl sm:text-[28px] font-extrabold text-[#140D2A] dark:text-[#F8F7FF] leading-tight tabular-nums">
               {value}
@@ -143,7 +159,7 @@ export const KpiSparkCard: React.FC<{
         </div>
         {badgeText && (
           <span
-            className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold font-mono tabular-nums shrink-0 ${badgeClass}`}
+            className={`text-[11px] font-semibold font-mono tabular-nums shrink-0 pt-0.5 ${badgeClass}`}
           >
             {badgeText}
           </span>
@@ -196,15 +212,19 @@ export const SectionHeaderMotif: React.FC<{
   return (
     <div className={`flex flex-col ${alignClass} max-w-2xl ${className}`}>
       {eyebrow && (
-        <span className="text-xs font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD] mb-2">
+        <span className="text-xs font-semibold tracking-wide text-[#7C3AED] dark:text-[#C4B5FD]">
           {eyebrow}
         </span>
       )}
-      <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-[1.24] text-balance">
+      <h2 className="mt-2 text-2xl sm:text-3xl lg:text-[38px] font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-[1.2] text-balance">
         {title}
       </h2>
+      <div
+        className={`smart-horizon-bar w-20 mt-3.5 ${align === 'center' ? 'mx-auto' : ''}`}
+        aria-hidden="true"
+      />
       {subtitle && (
-        <p className="mt-2.5 text-sm sm:text-base text-[#5B5175] dark:text-[#A89EC4] leading-relaxed max-w-xl">
+        <p className="mt-3.5 text-sm sm:text-base text-[#5B5175] dark:text-[#A89EC4] leading-relaxed max-w-xl">
           {subtitle}
         </p>
       )}
@@ -243,17 +263,19 @@ export const TbcLogoLink: React.FC<{ compact?: boolean }> = ({ compact = false }
     target="_blank"
     rel="noopener noreferrer"
     aria-label="თიბისის განათლება (გაიხსნება ახალ ფანჯარაში)"
-    className={`inline-flex items-center justify-center rounded-xl bg-white/95 border border-[#E1DAF2] dark:border-white/25 shadow-sm hover:bg-white hover:border-[#A855F7]/70 transition-all shrink-0 ${
+    className={`inline-flex items-center justify-center rounded-xl bg-white border border-[#E1DAF2] dark:border-white/30 shadow-sm hover:border-[#A855F7]/70 transition-all shrink-0 ${
       compact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
     }`}
   >
     <img
-      src="/assets/tbc-logo.png"
+      src={tbcLogoUrl}
       alt="თიბისი"
       width={544}
       height={140}
-      className="h-[14px] w-auto object-contain block"
-      loading="lazy"
+      className="h-[14px] w-[55px] max-w-none shrink-0 object-contain block"
+      loading="eager"
+      decoding="sync"
+      fetchPriority="high"
     />
   </a>
 );
@@ -1594,37 +1616,41 @@ export const AnimatedGearsIllustration: React.FC = () => {
 };
 
 /* Animated 3D mini icons for the 4 Workflow Step cards (zero AI stars, transparent background) */
-export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approve' | 'balance' }> = ({
-  variant,
-}) => {
+export const WorkflowStepIcon: React.FC<{
+  variant: 'absence' | 'match' | 'approve' | 'balance';
+  size?: 'sm' | 'md';
+}> = ({ variant, size = 'md' }) => {
   const prefersReducedMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+  const dim = size === 'sm' ? 'w-11 h-11' : 'w-14 h-14';
 
   if (variant === 'absence') {
+    const headId = `wfAbsHead_${uid}`;
+    const bodyId = `wfAbsBody_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-50"
           style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.65), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="wfAbsHead" x1="10" y1="12" x2="48" y2="24" gradientUnits="userSpaceOnUse">
+            <linearGradient id={headId} x1="10" y1="12" x2="48" y2="24" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#C084FC" />
               <stop offset="100%" stopColor="#6D28D9" />
             </linearGradient>
-            <linearGradient id="wfAbsBody" x1="12" y1="16" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+            <linearGradient id={bodyId} x1="12" y1="16" x2="50" y2="54" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFFFFF" />
               <stop offset="100%" stopColor="#DDD6FE" />
             </linearGradient>
           </defs>
           <rect x="8" y="14" width="42" height="42" rx="11" fill="#5B21B6" opacity="0.55" />
-          <rect x="11" y="12" width="42" height="42" rx="11" fill="url(#wfAbsBody)" />
-          <path d="M11 23C11 16.9 15.9 12 22 12H42C48.1 12 53 16.9 53 23V27H11V23Z" fill="url(#wfAbsHead)" />
+          <rect x="11" y="12" width="42" height="42" rx="11" fill={`url(#${bodyId})`} />
+          <path d="M11 23C11 16.9 15.9 12 22 12H42C48.1 12 53 16.9 53 23V27H11V23Z" fill={`url(#${headId})`} />
           <rect x="20" y="7" width="5.5" height="11" rx="2.75" fill="#EDE9FE" />
           <rect x="38.5" y="7" width="5.5" height="11" rx="2.75" fill="#EDE9FE" />
           <rect x="19" y="34" width="10" height="8" rx="2.5" fill="#C4B5FD" />
           <rect x="34" y="34" width="10" height="8" rx="2.5" fill="#8B5CF6" />
-          {/* Animated pencil marking date */}
           <motion.g
             animate={prefersReducedMotion ? undefined : { x: [0, -3, 0], y: [0, 3, 0], rotate: [0, -6, 0] }}
             transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -1639,25 +1665,25 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
   }
 
   if (variant === 'match') {
+    const cardId = `wfMatchCard_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-50"
           style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.65), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="wfMatchCard" x1="8" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+            <linearGradient id={cardId} x1="8" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#60A5FA" />
               <stop offset="100%" stopColor="#2563EB" />
             </linearGradient>
           </defs>
-          <rect x="9" y="14" width="38" height="38" rx="11" fill="url(#wfMatchCard)" opacity="0.28" stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="1.5" />
+          <rect x="9" y="14" width="38" height="38" rx="11" fill={`url(#${cardId})`} opacity="0.28" stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="1.5" />
           <circle cx="22" cy="27" r="5" fill="#93C5FD" />
           <path d="M14 40 C14 35.5 18 33.5 22 33.5 C26 33.5 30 35.5 30 40" fill="#BFDBFE" />
           <rect x="33" y="23" width="9" height="4" rx="2" fill="#93C5FD" opacity="0.7" />
           <rect x="33" y="31" width="9" height="4" rx="2" fill="#60A5FA" opacity="0.85" />
-          {/* Orbiting magnifying glass */}
           <motion.g
             animate={prefersReducedMotion ? undefined : { x: [-2, 4, -2], y: [-2, 3, -2] }}
             transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -1672,15 +1698,16 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
   }
 
   if (variant === 'approve') {
+    const appId = `wfAppGrad_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-50"
           style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.65), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="wfAppGrad" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+            <linearGradient id={appId} x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#34D399" />
               <stop offset="100%" stopColor="#059669" />
             </linearGradient>
@@ -1702,7 +1729,7 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
             style={{ transformOrigin: '32px 32px' }}
           >
             <circle cx="32" cy="34" r="20" fill="#065F46" opacity="0.55" />
-            <circle cx="32" cy="32" r="20" fill="url(#wfAppGrad)" stroke="#A7F3D0" strokeOpacity="0.6" strokeWidth="1.6" />
+            <circle cx="32" cy="32" r="20" fill={`url(#${appId})`} stroke="#A7F3D0" strokeOpacity="0.6" strokeWidth="1.6" />
             <path d="M23 32.5 L29.5 39 L42 25.5" stroke="#FFFFFF" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
           </motion.g>
         </svg>
@@ -1710,15 +1737,16 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
     );
   }
 
+  const balId = `wfBalGrad_${uid}`;
   return (
-    <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+    <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
       <div
         className="absolute inset-0 rounded-2xl blur-xl opacity-50"
         style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.62), transparent 72%)' }}
       />
       <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
         <defs>
-          <linearGradient id="wfBalGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={balId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FCD34D" />
             <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
@@ -1734,7 +1762,7 @@ export const WorkflowStepIcon: React.FC<{ variant: 'absence' | 'match' | 'approv
             x={bar.x}
             width="8"
             rx="4"
-            fill="url(#wfBalGrad)"
+            fill={`url(#${balId})`}
             animate={
               prefersReducedMotion
                 ? { y: 46 - bar.h1, height: bar.h1 }
@@ -1948,23 +1976,28 @@ export const AllClearIllustration: React.FC = () => {
 /* Animated 3D mini icons for the 4 Bento Capability cards on LandingPage (zero AI stars) */
 export const BentoCapabilityIcon: React.FC<{
   variant: 'calendar' | 'optimize' | 'time' | 'notify';
-}> = ({ variant }) => {
+  size?: 'sm' | 'md';
+}> = ({ variant, size = 'md' }) => {
   const prefersReducedMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+  const dim = size === 'sm' ? 'w-11 h-11' : 'w-14 h-14';
 
   if (variant === 'calendar') {
+    const topId = `bcCalTop_${uid}`;
+    const faceId = `bcCalFace_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-55"
           style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.68), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="bcCalTop" x1="10" y1="12" x2="54" y2="26" gradientUnits="userSpaceOnUse">
+            <linearGradient id={topId} x1="10" y1="12" x2="54" y2="26" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#C084FC" />
               <stop offset="100%" stopColor="#6D28D9" />
             </linearGradient>
-            <linearGradient id="bcCalFace" x1="10" y1="14" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+            <linearGradient id={faceId} x1="10" y1="14" x2="54" y2="54" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFFFFF" />
               <stop offset="100%" stopColor="#DDD6FE" />
             </linearGradient>
@@ -1974,8 +2007,8 @@ export const BentoCapabilityIcon: React.FC<{
             transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
           >
             <rect x="8" y="14" width="44" height="42" rx="11" fill="#5B21B6" opacity="0.55" />
-            <rect x="11" y="12" width="44" height="42" rx="11" fill="url(#bcCalFace)" />
-            <path d="M11 23C11 16.9 15.9 12 22 12H44C50.1 12 55 16.9 55 23V26H11V23Z" fill="url(#bcCalTop)" />
+            <rect x="11" y="12" width="44" height="42" rx="11" fill={`url(#${faceId})`} />
+            <path d="M11 23C11 16.9 15.9 12 22 12H44C50.1 12 55 16.9 55 23V26H11V23Z" fill={`url(#${topId})`} />
             <rect x="20" y="7" width="5.5" height="11" rx="2.75" fill="#EDE9FE" />
             <rect x="40.5" y="7" width="5.5" height="11" rx="2.75" fill="#EDE9FE" />
             <rect x="18" y="32" width="10" height="8" rx="2.5" fill="#C4B5FD" />
@@ -1998,15 +2031,16 @@ export const BentoCapabilityIcon: React.FC<{
   }
 
   if (variant === 'optimize') {
+    const optId = `bcOptGrad_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-55"
           style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.65), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="bcOptGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+            <linearGradient id={optId} x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#67E8F9" />
               <stop offset="100%" stopColor="#0284C7" />
             </linearGradient>
@@ -2019,14 +2053,14 @@ export const BentoCapabilityIcon: React.FC<{
           >
             <path
               d="M32 16 A16 16 0 0 1 47.4 27.6"
-              stroke="url(#bcOptGrad)"
+              stroke={`url(#${optId})`}
               strokeWidth="4.4"
               strokeLinecap="round"
             />
             <path d="M43 27 L49 29 L50 22" fill="#67E8F9" />
             <path
               d="M32 48 A16 16 0 0 1 16.6 36.4"
-              stroke="url(#bcOptGrad)"
+              stroke={`url(#${optId})`}
               strokeWidth="4.4"
               strokeLinecap="round"
             />
@@ -2039,21 +2073,22 @@ export const BentoCapabilityIcon: React.FC<{
   }
 
   if (variant === 'time') {
+    const timeId = `bcTimeOuter_${uid}`;
     return (
-      <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
         <div
           className="absolute inset-0 rounded-2xl blur-xl opacity-55"
           style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.65), transparent 72%)' }}
         />
         <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
           <defs>
-            <linearGradient id="bcTimeOuter" x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+            <linearGradient id={timeId} x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#6EE7B7" />
               <stop offset="100%" stopColor="#059669" />
             </linearGradient>
           </defs>
           <circle cx="30" cy="34" r="22" fill="#065F46" opacity="0.55" />
-          <circle cx="32" cy="32" r="22" fill="url(#bcTimeOuter)" stroke="#A7F3D0" strokeOpacity="0.6" strokeWidth="1.6" />
+          <circle cx="32" cy="32" r="22" fill={`url(#${timeId})`} stroke="#A7F3D0" strokeOpacity="0.6" strokeWidth="1.6" />
           <circle cx="32" cy="32" r="16" fill="#FFFFFF" />
           <motion.line
             x1="32"
@@ -2085,15 +2120,16 @@ export const BentoCapabilityIcon: React.FC<{
     );
   }
 
+  const bellId = `bcBellGrad_${uid}`;
   return (
-    <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+    <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
       <div
         className="absolute inset-0 rounded-2xl blur-xl opacity-55"
         style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.65), transparent 72%)' }}
       />
       <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
         <defs>
-          <linearGradient id="bcBellGrad" x1="16" y1="10" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+          <linearGradient id={bellId} x1="16" y1="10" x2="48" y2="52" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FDE68A" />
             <stop offset="55%" stopColor="#F59E0B" />
             <stop offset="100%" stopColor="#B45309" />
@@ -2107,7 +2143,7 @@ export const BentoCapabilityIcon: React.FC<{
         >
           <path
             d="M32 16 C24 16 19 22 19 30 V37 L15 43 H49 L45 37 V30 C45 22 40 16 32 16 Z"
-            fill="url(#bcBellGrad)"
+            fill={`url(#${bellId})`}
             stroke="#FEF3C7"
             strokeOpacity="0.65"
             strokeWidth="1.2"
@@ -2274,3 +2310,1142 @@ export class AppErrorBoundary extends React.Component<
     return this.props.children;
   }
 }
+
+/* Subtle architectural constellation lines & node backdrop inspired by spatial atlas design */
+export const ConstellationBackdrop: React.FC = () => (
+  <svg
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice"
+    className="pointer-events-none fixed inset-0 w-full h-full opacity-[0.34] dark:opacity-[0.42] no-print"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <g stroke="#8B5CF6" strokeOpacity="0.24" strokeWidth="1">
+      <line x1="88" y1="150" x2="215" y2="290" />
+      <line x1="215" y1="290" x2="112" y2="435" />
+      <line x1="215" y1="290" x2="380" y2="230" />
+      <line x1="112" y1="435" x2="245" y2="590" />
+      <line x1="90" y1="730" x2="245" y2="590" />
+      <line x1="245" y1="590" x2="410" y2="670" />
+      <line x1="590" y1="145" x2="735" y2="215" />
+      <line x1="1190" y1="110" x2="1340" y2="210" />
+      <line x1="1340" y1="210" x2="1275" y2="395" />
+    </g>
+    <g fill="#A855F7" fillOpacity="0.52">
+      <circle cx="88" cy="150" r="2.2" />
+      <circle cx="215" cy="290" r="2.8" />
+      <circle cx="112" cy="435" r="2" />
+      <circle cx="380" cy="230" r="1.8" />
+      <circle cx="245" cy="590" r="2.6" />
+      <circle cx="90" cy="730" r="2" />
+      <circle cx="410" cy="670" r="1.8" />
+      <circle cx="590" cy="145" r="2" />
+      <circle cx="735" cy="215" r="2.4" />
+      <circle cx="1190" cy="110" r="2.2" />
+      <circle cx="1340" cy="210" r="2.6" />
+      <circle cx="1275" cy="395" r="2" />
+    </g>
+  </svg>
+);
+
+interface SchoolOrbitProps {
+  classCount: number;
+  teacherCount: number;
+  lessonCount: number;
+  roomCount: number;
+}
+
+/* Interactive School Schedule Constellation & Orbital Sphere Hero Visual */
+export const SchoolOrbitConstellation: React.FC<SchoolOrbitProps> = ({
+  classCount,
+  teacherCount,
+  lessonCount,
+  roomCount,
+}) => {
+  const prefersReducedMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+
+  const nodes = [
+    {
+      id: 'schedule',
+      x: 242,
+      y: 138,
+      title: 'კვირის ბადე',
+      metric: `${lessonCount} გაკვეთილი`,
+      detail: 'ორშაბათიდან პარასკევის ჩათვლით განაწილებული საგნები',
+      tone: '#C084FC',
+    },
+    {
+      id: 'classes',
+      x: 378,
+      y: 204,
+      title: 'სკოლის კლასები',
+      metric: `${classCount} აქტიური კლასი`,
+      detail: 'საბაზისო ოთახებთან და საათებთან მიბმული სექციები',
+      tone: '#38BDF8',
+    },
+    {
+      id: 'substitutions',
+      x: 298,
+      y: 282,
+      title: 'ჭკვიანი ჩანაცვლება',
+      metric: `${teacherCount} პედაგოგი`,
+      detail: 'გაცდენისას კანდიდატების ავტომატური შერჩევა ქულებით',
+      tone: '#34D399',
+    },
+    {
+      id: 'rooms',
+      x: 192,
+      y: 356,
+      title: 'სასწავლო ოთახები',
+      metric: `${roomCount} აუდიტორია`,
+      detail: 'ლაბორატორიების, დარბაზის და კორპუსების კონტროლი',
+      tone: '#FBBF24',
+    },
+  ] as const;
+
+  const [activeId, setActiveId] = useState<(typeof nodes)[number]['id']>('substitutions');
+  const activeNode = nodes.find((n) => n.id === activeId) ?? nodes[2];
+
+  const sphereGrad = `orbitSphere_${uid}`;
+  const rimGrad = `orbitRim_${uid}`;
+  const arcGlow = `orbitArcGlow_${uid}`;
+
+  return (
+    <div className="relative w-full max-w-[560px] mx-auto select-none">
+      {/* Ambient violet glow field behind orbital sphere */}
+      <div
+        className="pointer-events-none absolute -inset-6 rounded-full opacity-55 dark:opacity-75 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 58% 45%, rgba(139, 92, 246, 0.34), rgba(168, 85, 247, 0.14) 48%, transparent 74%)',
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative aspect-[560/460] w-full">
+        <svg
+          viewBox="0 0 560 460"
+          className="w-full h-full overflow-visible"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="სასკოლო ცხრილის ინტერაქტიული ორბიტალური სქემა"
+        >
+          <defs>
+            <radialGradient id={sphereGrad} cx="44%" cy="38%" r="62%">
+              <stop offset="0%" stopColor="#3B1D8E" stopOpacity="0.95" />
+              <stop offset="52%" stopColor="#1B103D" stopOpacity="0.96" />
+              <stop offset="100%" stopColor="#0B081B" stopOpacity="0.98" />
+            </radialGradient>
+            <linearGradient id={rimGrad} x1="110" y1="44" x2="490" y2="420" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.72" />
+              <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#4C1D95" stopOpacity="0.15" />
+            </linearGradient>
+            <filter id={arcGlow} x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#A855F7" floodOpacity="0.75" />
+            </filter>
+          </defs>
+
+          {/* Outer atmospheric halo rings */}
+          <circle
+            cx="306"
+            cy="232"
+            r="212"
+            stroke="#8B5CF6"
+            strokeOpacity="0.18"
+            strokeWidth="1"
+            strokeDasharray="4 7"
+          />
+          <motion.circle
+            cx="306"
+            cy="232"
+            r="196"
+            stroke="#A855F7"
+            strokeOpacity="0.28"
+            strokeWidth="1.2"
+            strokeDasharray="14 10"
+            animate={prefersReducedMotion ? undefined : { rotate: [0, 360] }}
+            transition={{ duration: 64, repeat: Infinity, ease: 'linear' }}
+            style={{ transformOrigin: '306px 232px' }}
+          />
+
+          {/* Primary luminous school orbit sphere */}
+          <circle
+            cx="306"
+            cy="232"
+            r="176"
+            fill={`url(#${sphereGrad})`}
+            stroke={`url(#${rimGrad})`}
+            strokeWidth="1.6"
+          />
+
+          {/* Latitude & meridian architectural arcs across sphere */}
+          <g stroke="#C4B5FD" strokeOpacity="0.18" strokeWidth="1">
+            <ellipse cx="306" cy="232" rx="176" ry="52" transform="rotate(-14 306 232)" />
+            <ellipse cx="306" cy="232" rx="176" ry="96" transform="rotate(-14 306 232)" />
+            <ellipse cx="306" cy="232" rx="68" ry="176" transform="rotate(-14 306 232)" />
+            <ellipse cx="306" cy="232" rx="122" ry="176" transform="rotate(-14 306 232)" />
+          </g>
+
+          {/* Subtle ambient stars inside sphere */}
+          <g fill="#E9D5FF" fillOpacity="0.45">
+            <circle cx="204" cy="186" r="1.4" />
+            <circle cx="268" cy="108" r="1.6" />
+            <circle cx="412" cy="154" r="1.5" />
+            <circle cx="394" cy="312" r="1.7" />
+            <circle cx="256" cy="346" r="1.3" />
+            <circle cx="336" cy="196" r="1.5" />
+            <circle cx="218" cy="272" r="1.5" />
+            <circle cx="436" cy="242" r="1.4" />
+          </g>
+
+          {/* Glowing campus timetable network paths connecting the nodes */}
+          <g filter={`url(#${arcGlow})`}>
+            <path
+              d="M242 138 Q318 148 378 204"
+              stroke="#C084FC"
+              strokeWidth="1.8"
+              strokeOpacity="0.82"
+              fill="none"
+            />
+            <path
+              d="M378 204 Q352 256 298 282"
+              stroke="#7DD3FC"
+              strokeWidth="1.8"
+              strokeOpacity="0.8"
+              fill="none"
+            />
+            <path
+              d="M298 282 Q242 308 192 356"
+              stroke="#6EE7B7"
+              strokeWidth="1.8"
+              strokeOpacity="0.8"
+              fill="none"
+            />
+            <path
+              d="M242 138 Q250 225 298 282"
+              stroke="#A855F7"
+              strokeWidth="1.3"
+              strokeOpacity="0.55"
+              strokeDasharray="4 4"
+              fill="none"
+            />
+          </g>
+
+          {/* Interactive School Nodes */}
+          {nodes.map((node) => {
+            const isActive = node.id === activeId;
+            return (
+              <g
+                key={node.id}
+                onMouseEnter={() => setActiveId(node.id)}
+                onClick={() => setActiveId(node.id)}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`${node.title}: ${node.metric}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveId(node.id);
+                  }
+                }}
+              >
+                {isActive && (
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r="20"
+                    fill={node.tone}
+                    fillOpacity="0.2"
+                    stroke={node.tone}
+                    strokeWidth="1.5"
+                    strokeOpacity="0.7"
+                  />
+                )}
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r={isActive ? 10 : 7.5}
+                  fill="#130D25"
+                  stroke={node.tone}
+                  strokeWidth="2.5"
+                />
+                <circle cx={node.x} cy={node.y} r="3.6" fill={node.tone} />
+                <text
+                  x={node.x + (node.x > 300 ? 18 : -16)}
+                  y={node.y - 10}
+                  textAnchor={node.x > 300 ? 'start' : 'end'}
+                  className="text-[11px] font-semibold fill-[#140D2A] dark:fill-[#EDE9FE]"
+                >
+                  {node.title}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+
+        {/* Focused single active telemetry card pinned cleanly at bottom-left of orbital sphere */}
+        <div
+          key={activeNode.id}
+          className="mt-2 sm:mt-0 sm:absolute sm:left-0 sm:bottom-3 sm:max-w-[275px] rounded-2xl border border-[#E1DAF2] dark:border-[#8B5CF6]/35 bg-white/95 dark:bg-[#130D25]/92 backdrop-blur-md p-4 shadow-xl transition-all"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-semibold text-[#7C3AED] dark:text-[#C4B5FD]">
+              {activeNode.title}
+            </span>
+            <span className="text-xs font-mono font-bold tabular-nums text-[#140D2A] dark:text-[#F8F7FF]">
+              {activeNode.metric}
+            </span>
+          </div>
+          <div className="smart-horizon-bar w-12 my-2" aria-hidden="true" />
+          <p className="text-xs text-[#5B5175] dark:text-[#A89EC4] leading-relaxed">
+            {activeNode.detail}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* Handcrafted 3D glossy school icons matching RolePortalIcon style (zero AI stars/sparkles) */
+export type Mini3DIconVariant =
+  | 'calendar'
+  | 'swap'
+  | 'teacher'
+  | 'check'
+  | 'alert'
+  | 'clock'
+  | 'users'
+  | 'bell'
+  | 'chart'
+  | 'userplus'
+  | 'history'
+  | 'send'
+  | 'shield'
+  | 'donut'
+  | 'idcard'
+  | 'verified'
+  | 'hourglass'
+  | 'chalkboard'
+  | 'inbox'
+  | 'stamped'
+  | 'sunclock'
+  | 'notebook'
+  | 'notice'
+  | 'bookmark'
+  | 'mailcheck';
+
+export const Mini3DIcon: React.FC<{
+  variant: Mini3DIconVariant;
+  size?: 'sm' | 'md' | 'lg';
+}> = ({ variant, size = 'md' }) => {
+  const uid = useId().replace(/:/g, '');
+  const dim =
+    size === 'sm' ? 'w-10 h-10' : size === 'lg' ? 'w-14 h-14' : 'w-12 h-12';
+
+  const g1 = `m3dA_${uid}`;
+  const g2 = `m3dB_${uid}`;
+
+  const renderArtwork = () => {
+    switch (variant) {
+      case 'calendar':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="10" x2="56" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="100%" stopColor="#6D28D9" />
+              </linearGradient>
+              <linearGradient id={g2} x1="10" y1="14" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="100%" stopColor="#DDD6FE" />
+              </linearGradient>
+            </defs>
+            <rect x="8" y="15" width="46" height="41" rx="11" fill="#4C1D95" opacity="0.5" />
+            <rect x="10" y="12" width="46" height="42" rx="11" fill={`url(#${g2})`} />
+            <path d="M10 23C10 16.9 14.9 12 21 12H45C51.1 12 56 16.9 56 23V27H10V23Z" fill={`url(#${g1})`} />
+            <rect x="19" y="7" width="6" height="11" rx="3" fill="#F5F3FF" />
+            <rect x="41" y="7" width="6" height="11" rx="3" fill="#F5F3FF" />
+            <rect x="17" y="33" width="10" height="7" rx="2.2" fill="#C4B5FD" />
+            <rect x="31" y="33" width="18" height="7" rx="2.2" fill="#8B5CF6" />
+            <rect x="17" y="43" width="15" height="6" rx="2" fill="#A78BFA" />
+            <rect x="36" y="43" width="13" height="6" rx="2" fill="#DDD6FE" />
+          </>
+        );
+      case 'swap':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="55%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#B45309" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="12" width="46" height="46" rx="14" fill="#92400E" opacity="0.5" />
+            <rect x="9" y="9" width="46" height="46" rx="14" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.65" strokeWidth="1.5" />
+            <path d="M20 26 H41 M35 20 L42 26 L35 32" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M44 38 H23 M29 32 L22 38 L29 44" stroke="#FFFBEB" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'teacher':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="10" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#60A5FA" />
+                <stop offset="100%" stopColor="#1D4ED8" />
+              </linearGradient>
+              <linearGradient id={g2} x1="12" y1="8" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#93C5FD" />
+                <stop offset="100%" stopColor="#2563EB" />
+              </linearGradient>
+            </defs>
+            <rect x="12" y="31" width="40" height="25" rx="8" fill={`url(#${g1})`} fillOpacity="0.32" stroke="#93C5FD" strokeOpacity="0.6" strokeWidth="1.5" />
+            <rect x="19" y="39" width="16" height="4" rx="2" fill="#DBEAFE" />
+            <rect x="19" y="46" width="24" height="4" rx="2" fill="#93C5FD" opacity="0.8" />
+            <path d="M19 23 V30 C19 33.5 45 33.5 45 30 V23 Z" fill="#1E40AF" />
+            <path d="M32 9 L56 19.5 L32 30 L8 19.5 Z" fill={`url(#${g2})`} stroke="#EFF6FF" strokeOpacity="0.7" strokeWidth="1.4" />
+            <circle cx="32" cy="19.5" r="2.4" fill="#FDE68A" />
+            <path d="M32 19.5 L48 23 L50 35" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <circle cx="50" cy="37" r="2.4" fill="#F59E0B" />
+          </>
+        );
+      case 'check':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#6EE7B7" />
+                <stop offset="100%" stopColor="#059669" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="35" r="22" fill="#065F46" opacity="0.5" />
+            <circle cx="32" cy="32" r="22" fill={`url(#${g1})`} stroke="#D1FAE5" strokeOpacity="0.65" strokeWidth="1.6" />
+            <path d="M22 32.5 L29 39.5 L43 24.5" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'alert':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FDA4AF" />
+                <stop offset="55%" stopColor="#F43F5E" />
+                <stop offset="100%" stopColor="#9F1239" />
+              </linearGradient>
+            </defs>
+            <path d="M32 10 L56 52 H8 Z" fill="#881337" opacity="0.5" />
+            <path d="M32 7 L56 49 H8 Z" fill={`url(#${g1})`} stroke="#FFE4E6" strokeOpacity="0.65" strokeWidth="1.5" strokeLinejoin="round" />
+            <rect x="29.5" y="21" width="5" height="15" rx="2.5" fill="#FFFFFF" />
+            <circle cx="32" cy="41.5" r="3" fill="#FFFFFF" />
+          </>
+        );
+      case 'clock':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="100%" stopColor="#6D28D9" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="35" r="22" fill="#4C1D95" opacity="0.5" />
+            <circle cx="32" cy="32" r="22" fill={`url(#${g1})`} stroke="#EDE9FE" strokeOpacity="0.65" strokeWidth="1.6" />
+            <circle cx="32" cy="32" r="15.5" fill="#FFFFFF" />
+            <path d="M32 22 V32 L40 36" stroke="#6D28D9" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="32" cy="32" r="2.6" fill="#A855F7" />
+          </>
+        );
+      case 'users':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#93C5FD" />
+                <stop offset="100%" stopColor="#4F46E5" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="12" width="46" height="46" rx="14" fill="#312E81" opacity="0.45" />
+            <rect x="9" y="9" width="46" height="46" rx="14" fill={`url(#${g1})`} stroke="#DBEAFE" strokeOpacity="0.6" strokeWidth="1.5" />
+            <circle cx="27" cy="26" r="6" fill="#FFFFFF" />
+            <path d="M16 44 C16 37.5 21 34 27 34 C33 34 38 37.5 38 44" fill="#FFFFFF" />
+            <circle cx="40" cy="28" r="4.5" fill="#DBEAFE" />
+            <path d="M37 44 C37 39.5 39.5 36.5 43.5 36.5 C46.5 36.5 49 38.5 49 44" fill="#DBEAFE" />
+          </>
+        );
+      case 'bell':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="16" y1="10" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FDE68A" />
+                <stop offset="55%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#B45309" />
+              </linearGradient>
+            </defs>
+            <path d="M32 13 C23 13 17 19.5 17 29 V38 L12 45 H52 L47 38 V29 C47 19.5 41 13 32 13 Z" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.7" strokeWidth="1.4" />
+            <circle cx="32" cy="49" r="4.5" fill="#FEF3C7" />
+            <circle cx="45" cy="18" r="5.5" fill="#FB7185" stroke="#FFFFFF" strokeWidth="1.8" />
+          </>
+        );
+      case 'chart':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="100%" stopColor="#5B21B6" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="12" width="46" height="46" rx="14" fill="#3B0764" opacity="0.45" />
+            <rect x="9" y="9" width="46" height="46" rx="14" fill={`url(#${g1})`} stroke="#EDE9FE" strokeOpacity="0.6" strokeWidth="1.5" />
+            <rect x="19" y="33" width="7" height="14" rx="2.5" fill="#DDD6FE" />
+            <rect x="29" y="21" width="7" height="26" rx="2.5" fill="#FFFFFF" />
+            <rect x="39" y="27" width="7" height="20" rx="2.5" fill="#C4B5FD" />
+          </>
+        );
+      case 'donut':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#93C5FD" />
+                <stop offset="100%" stopColor="#2563EB" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="35" r="22" fill="#1E3A8A" opacity="0.45" />
+            <circle cx="32" cy="32" r="21" fill="none" stroke="#8B5CF6" strokeWidth="10" />
+            <path d="M32 11 A21 21 0 0 1 52 38" fill="none" stroke={`url(#${g1})`} strokeWidth="10" strokeLinecap="round" />
+            <path d="M50 42 A21 21 0 0 1 20 49" fill="none" stroke="#34D399" strokeWidth="10" strokeLinecap="round" />
+            <circle cx="32" cy="32" r="10" fill="#130D25" />
+          </>
+        );
+      case 'idcard':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="6" y1="12" x2="58" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A78BFA" />
+                <stop offset="100%" stopColor="#5B21B6" />
+              </linearGradient>
+            </defs>
+            <rect x="7" y="16" width="50" height="36" rx="10" fill="#2E1065" opacity="0.5" />
+            <rect x="7" y="13" width="50" height="36" rx="10" fill={`url(#${g1})`} stroke="#EDE9FE" strokeOpacity="0.6" strokeWidth="1.4" />
+            <rect x="14" y="21" width="14" height="16" rx="4" fill="#FFFFFF" fillOpacity="0.92" />
+            <circle cx="21" cy="27" r="3.2" fill="#7C3AED" />
+            <path d="M16 36 C16 32.8 18.2 31.2 21 31.2 C23.8 31.2 26 32.8 26 36" fill="#7C3AED" />
+            <rect x="33" y="23" width="17" height="4" rx="2" fill="#FFFFFF" />
+            <rect x="33" y="31" width="12" height="3.5" rx="1.75" fill="#DDD6FE" />
+            <rect x="14" y="42" width="36" height="3" rx="1.5" fill="#C4B5FD" fillOpacity="0.7" />
+          </>
+        );
+      case 'verified':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="8" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#6EE7B7" />
+                <stop offset="100%" stopColor="#047857" />
+              </linearGradient>
+            </defs>
+            <path d="M22 39 L17 57 L32 50 L47 57 L42 39 Z" fill="#065F46" />
+            <circle cx="32" cy="27" r="18" fill={`url(#${g1})`} stroke="#D1FAE5" strokeOpacity="0.7" strokeWidth="1.8" />
+            <circle cx="32" cy="27" r="12" fill="none" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.6" />
+            <path d="M25.5 27.5 L30 32 L39 22" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'userplus':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="12" width="46" height="46" rx="14" fill="#78350F" opacity="0.45" />
+            <rect x="9" y="9" width="46" height="46" rx="14" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.6" strokeWidth="1.5" />
+            <circle cx="28" cy="26" r="6.5" fill="#FFFFFF" />
+            <path d="M16 45 C16 38 21.5 34.5 28 34.5 C34.5 34.5 40 38 40 45" fill="#FFFFFF" />
+            <circle cx="44" cy="24" r="6.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5" />
+            <path d="M44 20.8 V27.2 M40.8 24 H47.2" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+          </>
+        );
+      case 'history':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#67E8F9" />
+                <stop offset="100%" stopColor="#0284C7" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="35" r="22" fill="#075985" opacity="0.5" />
+            <circle cx="32" cy="32" r="22" fill={`url(#${g1})`} stroke="#CFFAFE" strokeOpacity="0.65" strokeWidth="1.5" />
+            <path d="M21 31 A11.5 11.5 0 1 1 25 41" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+            <path d="M18 25 L20.5 32 L27.5 30" fill="#FFFFFF" />
+            <path d="M32 25 V32 L37 35" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'send':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="100%" stopColor="#7C3AED" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="12" width="46" height="46" rx="14" fill="#4C1D95" opacity="0.45" />
+            <rect x="9" y="9" width="46" height="46" rx="14" fill={`url(#${g1})`} stroke="#EDE9FE" strokeOpacity="0.6" strokeWidth="1.5" />
+            <path d="M18 32 L46 20 L38 45 L30 35 Z" fill="#FFFFFF" strokeLinejoin="round" />
+            <path d="M30 35 L46 20" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" />
+          </>
+        );
+      case 'hourglass':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#DDD6FE" />
+                <stop offset="100%" stopColor="#8B5CF6" />
+              </linearGradient>
+            </defs>
+            <rect x="14" y="8" width="36" height="6" rx="3" fill="#C084FC" />
+            <rect x="14" y="50" width="36" height="6" rx="3" fill="#7C3AED" />
+            <path d="M19 14 C19 24 27 29 32 32 C37 29 45 24 45 14 Z" fill={`url(#${g1})`} fillOpacity="0.88" />
+            <path d="M19 50 C19 40 27 35 32 32 C37 35 45 40 45 50 Z" fill={`url(#${g1})`} fillOpacity="0.45" />
+            <path d="M23 49 C26 42 38 42 41 49 Z" fill="#FDE68A" />
+            <line x1="32" y1="30" x2="32" y2="45" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" />
+          </>
+        );
+      case 'chalkboard':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="6" y1="10" x2="58" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#2DD4BF" />
+                <stop offset="100%" stopColor="#0F766E" />
+              </linearGradient>
+            </defs>
+            <rect x="6" y="13" width="52" height="36" rx="8" fill="#134E4A" />
+            <rect x="9" y="16" width="46" height="27" rx="5" fill={`url(#${g1})`} />
+            <rect x="15" y="23" width="22" height="3.5" rx="1.75" fill="#FFFFFF" />
+            <rect x="15" y="30" width="15" height="3.5" rx="1.75" fill="#CCFBF1" opacity="0.8" />
+            <rect x="41" y="24" width="9" height="12" rx="2" fill="#99F6E4" opacity="0.7" />
+            <rect x="20" y="49" width="24" height="4" rx="2" fill="#F59E0B" />
+          </>
+        );
+      case 'inbox':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="14" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <path d="M12 24 L18 13 H46 L52 24 V48 C52 51.3 49.3 54 46 54 H18 C14.7 54 12 51.3 12 48 Z" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.6" strokeWidth="1.5" />
+            <path d="M12 35 H23 L26.5 41 H37.5 L41 35 H52 V48 C52 51.3 49.3 54 46 54 H18 C14.7 54 12 51.3 12 48 Z" fill="#B45309" />
+            <path d="M23 23 H41 M27 28 H37" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx="48" cy="14" r="6" fill="#FB7185" stroke="#FFFFFF" strokeWidth="1.6" />
+          </>
+        );
+      case 'stamped':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#5EEAD4" />
+                <stop offset="100%" stopColor="#0D9488" />
+              </linearGradient>
+            </defs>
+            <rect x="10" y="14" width="44" height="40" rx="10" fill="#115E59" opacity="0.45" />
+            <rect x="10" y="11" width="44" height="40" rx="10" fill={`url(#${g1})`} stroke="#CCFBF1" strokeOpacity="0.65" strokeWidth="1.5" />
+            <rect x="18" y="20" width="28" height="4" rx="2" fill="#FFFFFF" opacity="0.9" />
+            <rect x="18" y="28" width="16" height="4" rx="2" fill="#CCFBF1" opacity="0.75" />
+            <circle cx="41" cy="39" r="9" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
+            <path d="M37 39 L40 42 L45.5 36" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'sunclock':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E9D5FF" />
+                <stop offset="55%" stopColor="#A855F7" />
+                <stop offset="100%" stopColor="#6D28D9" />
+              </linearGradient>
+            </defs>
+            <path d="M32 6 V12 M32 52 V58 M6 32 H12 M52 32 H58 M14 14 L18 18 M46 46 L50 50 M50 14 L46 18 M18 46 L14 50" stroke="#C084FC" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="32" cy="32" r="16" fill={`url(#${g1})`} stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="9.5" fill="#FFFBEB" />
+            <path d="M32 27 V32 L36 34.5" stroke="#6D28D9" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'notebook':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#60A5FA" />
+                <stop offset="100%" stopColor="#2563EB" />
+              </linearGradient>
+            </defs>
+            <rect x="13" y="10" width="40" height="46" rx="8" fill="#1E3A8A" opacity="0.45" />
+            <rect x="15" y="7" width="38" height="46" rx="8" fill={`url(#${g1})`} stroke="#DBEAFE" strokeOpacity="0.65" strokeWidth="1.4" />
+            <rect x="10" y="15" width="9" height="4" rx="2" fill="#FFFFFF" />
+            <rect x="10" y="25" width="9" height="4" rx="2" fill="#FFFFFF" />
+            <rect x="10" y="35" width="9" height="4" rx="2" fill="#FFFFFF" />
+            <rect x="10" y="45" width="9" height="4" rx="2" fill="#FFFFFF" />
+            <rect x="25" y="17" width="20" height="10" rx="3" fill="#FFFFFF" />
+            <rect x="25" y="33" width="20" height="3.5" rx="1.75" fill="#DBEAFE" />
+            <rect x="25" y="40" width="14" height="3.5" rx="1.75" fill="#BFDBFE" />
+          </>
+        );
+      case 'notice':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FDE68A" />
+                <stop offset="100%" stopColor="#F59E0B" />
+              </linearGradient>
+            </defs>
+            <rect x="12" y="14" width="40" height="42" rx="8" transform="rotate(-4 32 35)" fill={`url(#${g1})`} stroke="#FFFBEB" strokeOpacity="0.65" strokeWidth="1.5" />
+            <circle cx="32" cy="14" r="5" fill="#FB7185" stroke="#FFFFFF" strokeWidth="1.8" />
+            <rect x="20" y="27" width="24" height="4" rx="2" fill="#78350F" opacity="0.65" />
+            <rect x="20" y="35" width="18" height="4" rx="2" fill="#78350F" opacity="0.45" />
+            <rect x="20" y="43" width="22" height="4" rx="2" fill="#78350F" opacity="0.45" />
+          </>
+        );
+      case 'bookmark':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#6EE7B7" />
+                <stop offset="100%" stopColor="#059669" />
+              </linearGradient>
+            </defs>
+            <path d="M16 12 C16 8.7 18.7 6 22 6 H42 C45.3 6 48 8.7 48 12 V56 L32 45 L16 56 Z" fill={`url(#${g1})`} stroke="#D1FAE5" strokeOpacity="0.7" strokeWidth="1.6" />
+            <path d="M25 24 L30 29 L40 18" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'mailcheck':
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="14" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <rect x="8" y="18" width="46" height="32" rx="9" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.65" strokeWidth="1.4" />
+            <path d="M10 21 L31 36 L52 21" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <circle cx="48" cy="18" r="10" fill="#10B981" stroke="#FFFFFF" strokeWidth="2.2" />
+            <path d="M43.5 18.5 L46.5 21.5 L53 14.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+      case 'shield':
+      default:
+        return (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M32 8 L53 16 V32 C53 45 43.5 53.5 32 58 C20.5 53.5 11 45 11 32 V16 L32 8 Z"
+              fill={`url(#${g1})`}
+              stroke="#FEF3C7"
+              strokeOpacity="0.65"
+              strokeWidth="1.6"
+            />
+            <path d="M23 32 L29 38 L41 25" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        );
+    }
+  };
+
+  const glowColor =
+    variant === 'swap' || variant === 'bell' || variant === 'userplus' || variant === 'shield' || variant === 'inbox' || variant === 'notice' || variant === 'mailcheck'
+      ? 'rgba(245,158,11,0.5)'
+      : variant === 'check' || variant === 'verified' || variant === 'stamped' || variant === 'bookmark'
+        ? 'rgba(16,185,129,0.5)'
+        : variant === 'alert'
+          ? 'rgba(244,63,94,0.5)'
+          : variant === 'teacher' || variant === 'users' || variant === 'donut' || variant === 'notebook'
+            ? 'rgba(59,130,246,0.5)'
+            : variant === 'history' || variant === 'chalkboard'
+              ? 'rgba(6,182,212,0.5)'
+              : 'rgba(168,85,247,0.55)';
+
+  return (
+    <div className={`relative ${dim} shrink-0 select-none pointer-events-none`} aria-hidden="true">
+      <div
+        className="absolute inset-0 rounded-full blur-lg opacity-55"
+        style={{ background: `radial-gradient(circle, ${glowColor}, transparent 72%)` }}
+      />
+      <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        {renderArtwork()}
+      </svg>
+    </div>
+  );
+};
+
+/* Distinct 3D icons for LandingPage Section 01 Right Stage (no duplication with left index icons) */
+export const StageMechanismIcon: React.FC<{
+  variant: 'grid_drag' | 'candidate_rank' | 'balance_scale' | 'channels_hub';
+}> = ({ variant }) => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `stmA_${uid}`;
+  const g2 = `stmB_${uid}`;
+
+  return (
+    <div className="relative w-14 h-14 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-0 rounded-2xl blur-xl opacity-55"
+        style={{
+          background:
+            variant === 'candidate_rank'
+              ? 'radial-gradient(circle, rgba(245,158,11,0.55), transparent 72%)'
+              : variant === 'balance_scale'
+                ? 'radial-gradient(circle, rgba(16,185,129,0.55), transparent 72%)'
+                : variant === 'channels_hub'
+                  ? 'radial-gradient(circle, rgba(59,130,246,0.55), transparent 72%)'
+                  : 'radial-gradient(circle, rgba(168,85,247,0.6), transparent 72%)',
+        }}
+      />
+      <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        {variant === 'grid_drag' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E9D5FF" />
+                <stop offset="100%" stopColor="#7C3AED" />
+              </linearGradient>
+            </defs>
+            <rect x="8" y="10" width="21" height="19" rx="6" fill="#C4B5FD" opacity="0.55" />
+            <rect x="35" y="10" width="21" height="19" rx="6" fill={`url(#${g1})`} stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.4" />
+            <rect x="8" y="35" width="21" height="19" rx="6" fill="#8B5CF6" />
+            <rect x="35" y="35" width="21" height="19" rx="6" fill="#DDD6FE" opacity="0.3" stroke="#A78BFA" strokeDasharray="3 3" strokeWidth="1.6" />
+            <path d="M24 41 L42 23 M36 23 H42 V29" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+        {variant === 'candidate_rank' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="14" y1="8" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FDE68A" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <rect x="10" y="36" width="14" height="20" rx="4" fill="#A78BFA" />
+            <rect x="25" y="24" width="14" height="32" rx="4" fill={`url(#${g1})`} stroke="#FFFBEB" strokeOpacity="0.65" strokeWidth="1.4" />
+            <rect x="40" y="42" width="14" height="14" rx="4" fill="#67E8F9" />
+            <circle cx="32" cy="14" r="7" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="1.5" />
+            <text x="32" y="17.5" textAnchor="middle" fill="#92400E" fontSize="9" fontWeight="800">1</text>
+          </>
+        )}
+        {variant === 'balance_scale' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#6EE7B7" />
+                <stop offset="100%" stopColor="#047857" />
+              </linearGradient>
+            </defs>
+            <rect x="29" y="16" width="6" height="34" rx="3" fill={`url(#${g1})`} />
+            <rect x="18" y="48" width="28" height="6" rx="3" fill="#059669" />
+            <line x1="12" y1="22" x2="52" y2="18" stroke="#A7F3D0" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="32" cy="19.5" r="4.5" fill="#FFFFFF" />
+            <path d="M8 35 H22 L15 22 Z" fill="#34D399" />
+            <path d="M42 31 H56 L49 18 Z" fill="#6EE7B7" />
+          </>
+        )}
+        {variant === 'channels_hub' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#60A5FA" />
+                <stop offset="100%" stopColor="#4F46E5" />
+              </linearGradient>
+              <linearGradient id={g2} x1="18" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="100%" stopColor="#DBEAFE" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="24" fill={`url(#${g1})`} fillOpacity="0.24" stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="1.5" />
+            <circle cx="32" cy="32" r="14" fill="none" stroke="#93C5FD" strokeWidth="2.4" strokeDasharray="6 4" />
+            <circle cx="32" cy="32" r="8" fill={`url(#${g2})`} />
+            <circle cx="14" cy="22" r="5" fill="#34D399" />
+            <circle cx="50" cy="22" r="5" fill="#C084FC" />
+            <circle cx="32" cy="52" r="5" fill="#FBBF24" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+/* Distinct compact 3D emblems for AuthPage quick-login rows (distinct from LandingPage RolePortalIcon) */
+export const AuthRoleGlyph: React.FC<{ role: 'admin' | 'teacher' | 'student_parent' }> = ({ role }) => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `arg_${uid}`;
+
+  return (
+    <div className="relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-0 rounded-2xl blur-lg opacity-50"
+        style={{
+          background:
+            role === 'admin'
+              ? 'radial-gradient(circle, rgba(168,85,247,0.65), transparent 72%)'
+              : role === 'teacher'
+                ? 'radial-gradient(circle, rgba(20,184,166,0.6), transparent 72%)'
+                : 'radial-gradient(circle, rgba(245,158,11,0.6), transparent 72%)',
+        }}
+      />
+      <svg viewBox="0 0 64 64" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        {role === 'admin' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C084FC" />
+                <stop offset="100%" stopColor="#6D28D9" />
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="44" height="44" rx="14" fill={`url(#${g1})`} stroke="#E9D5FF" strokeOpacity="0.6" strokeWidth="1.5" />
+            <circle cx="26" cy="32" r="8" stroke="#FFFFFF" strokeWidth="3.8" />
+            <path d="M34 32 H48 M42 32 V38 M47 32 V37" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" />
+          </>
+        )}
+        {role === 'teacher' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#5EEAD4" />
+                <stop offset="100%" stopColor="#0F766E" />
+              </linearGradient>
+            </defs>
+            <rect x="10" y="18" width="44" height="34" rx="10" fill={`url(#${g1})`} stroke="#CCFBF1" strokeOpacity="0.6" strokeWidth="1.5" />
+            <path d="M23 18 V14 C23 11.8 24.8 10 27 10 H37 C39.2 10 41 11.8 41 14 V18" stroke="#CCFBF1" strokeWidth="3.5" fill="none" />
+            <path d="M10 31 H54" stroke="#134E4A" strokeOpacity="0.45" strokeWidth="2.5" />
+            <rect x="27" y="28" width="10" height="7" rx="2.5" fill="#FDE68A" />
+          </>
+        )}
+        {role === 'student_parent' && (
+          <>
+            <defs>
+              <linearGradient id={g1} x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCD34D" />
+                <stop offset="100%" stopColor="#D97706" />
+              </linearGradient>
+            </defs>
+            <path d="M24 14 C24 9.5 40 9.5 40 14" stroke="#FEF3C7" strokeWidth="3.5" fill="none" />
+            <rect x="14" y="14" width="36" height="40" rx="12" fill={`url(#${g1})`} stroke="#FEF3C7" strokeOpacity="0.65" strokeWidth="1.5" />
+            <rect x="20" y="26" width="24" height="14" rx="5" fill="#FFFBEB" fillOpacity="0.92" />
+            <rect x="24" y="31" width="16" height="3.5" rx="1.75" fill="#D97706" />
+            <rect x="22" y="45" width="20" height="4" rx="2" fill="#92400E" fillOpacity="0.45" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+/* Unique 3D illustration for Admin Students & Parents tab */
+export const FamilyPortalIllustration: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `fpA_${uid}`;
+  return (
+    <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.6), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={g1} x1="12" y1="10" x2="84" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="100%" stopColor="#4F46E5" />
+          </linearGradient>
+        </defs>
+        <rect x="10" y="18" width="76" height="52" rx="14" fill="#1E1B4B" opacity="0.48" />
+        <rect x="10" y="14" width="76" height="52" rx="14" fill={`url(#${g1})`} stroke="#DBEAFE" strokeOpacity="0.6" strokeWidth="1.6" />
+        <circle cx="34" cy="34" r="9" fill="#FFFFFF" />
+        <path d="M20 56 C20 47 26.5 43 34 43 C41.5 43 48 47 48 56" fill="#FFFFFF" />
+        <circle cx="62" cy="36" r="7" fill="#FEF3C7" />
+        <path d="M51 56 C51 49 55.8 45 62 45 C68.2 45 73 49 73 56" fill="#FDE68A" />
+      </svg>
+    </div>
+  );
+};
+
+/* Unique 3D illustration for Admin Rooms tab (blueprint door + key) */
+export const RoomsBlueprintIllustration: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `rbA_${uid}`;
+  return (
+    <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.58), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={g1} x1="16" y1="8" x2="78" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#67E8F9" />
+            <stop offset="100%" stopColor="#0284C7" />
+          </linearGradient>
+        </defs>
+        <rect x="20" y="10" width="42" height="60" rx="8" fill="#0C4A6E" opacity="0.5" />
+        <rect x="18" y="8" width="42" height="60" rx="8" fill={`url(#${g1})`} stroke="#CFFAFE" strokeOpacity="0.65" strokeWidth="1.6" />
+        <rect x="26" y="16" width="26" height="20" rx="4" fill="#FFFFFF" fillOpacity="0.88" />
+        <circle cx="51" cy="46" r="3.5" fill="#FDE68A" />
+        <circle cx="71" cy="48" r="10" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.6" />
+        <circle cx="71" cy="48" r="4" fill="#130D25" />
+        <path d="M71 58 V70 M71 66 H77" stroke="#FCD34D" strokeWidth="3.5" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+};
+
+/* Unique 3D illustration for Admin Subjects tab (science flask + globe palette) */
+export const SubjectsPaletteIllustration: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `spA_${uid}`;
+  const g2 = `spB_${uid}`;
+  return (
+    <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.52), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={g1} x1="18" y1="14" x2="54" y2="68" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F9A8D4" />
+            <stop offset="100%" stopColor="#BE185D" />
+          </linearGradient>
+          <linearGradient id={g2} x1="44" y1="10" x2="84" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="100%" stopColor="#4F46E5" />
+          </linearGradient>
+        </defs>
+        <circle cx="62" cy="38" r="21" fill={`url(#${g2})`} stroke="#DBEAFE" strokeOpacity="0.65" strokeWidth="1.5" />
+        <ellipse cx="62" cy="38" rx="9" ry="20" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.6" />
+        <line x1="42" y1="38" x2="82" y2="38" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.6" />
+        <path d="M27 16 H39 V31 L50 58 C51.4 61.5 48.8 65 45 65 H21 C17.2 65 14.6 61.5 16 58 L27 31 Z" fill={`url(#${g1})`} stroke="#FCE7F3" strokeOpacity="0.7" strokeWidth="1.6" />
+        <rect x="24" y="13" width="18" height="5" rx="2.5" fill="#FDE68A" />
+        <circle cx="30" cy="52" r="3" fill="#FFFFFF" opacity="0.8" />
+        <circle cx="38" cy="46" r="2.2" fill="#FFFFFF" opacity="0.7" />
+      </svg>
+    </div>
+  );
+};
+
+/* Unique 3D illustration for Admin Notifications tab (broadcast megaphone) */
+export const BroadcastMegaphoneIllustration: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `bmA_${uid}`;
+  return (
+    <div className="relative w-24 h-20 shrink-0 hidden sm:block select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-1 rounded-full blur-2xl opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.58), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={g1} x1="18" y1="16" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FDE68A" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
+        </defs>
+        <path d="M22 36 L60 18 V58 L22 44 Z" fill={`url(#${g1})`} stroke="#FFFBEB" strokeOpacity="0.7" strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="14" y="34" width="11" height="12" rx="4" fill="#A855F7" />
+        <path d="M28 45 L33 62 H42 L36 48 Z" fill="#6D28D9" />
+        <path d="M68 28 C73 33 73 43 68 48" stroke="#C084FC" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        <path d="M76 20 C85 29 85 47 76 56" stroke="#A78BFA" strokeWidth="3.2" strokeLinecap="round" fill="none" opacity="0.75" />
+      </svg>
+    </div>
+  );
+};
+
+/* Unique 3D calm desk illustration for TeacherPortal empty requests state */
+export const TeacherCalmIllustration: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const g1 = `tcA_${uid}`;
+  return (
+    <div className="relative w-24 h-20 mx-auto mb-2 select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-2 rounded-full blur-2xl opacity-55"
+        style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.55), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 80" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={g1} x1="20" y1="20" x2="72" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#5EEAD4" />
+            <stop offset="100%" stopColor="#0D9488" />
+          </linearGradient>
+        </defs>
+        <rect x="14" y="54" width="68" height="8" rx="4" fill="#115E59" />
+        <path d="M26 28 H58 V46 C58 51.5 53.5 56 48 56 H36 C30.5 56 26 51.5 26 46 Z" fill={`url(#${g1})`} stroke="#CCFBF1" strokeOpacity="0.65" strokeWidth="1.5" />
+        <path d="M58 34 H64 C68 34 68 46 64 46 H58" stroke="#5EEAD4" strokeWidth="3.5" fill="none" />
+        <path d="M36 22 C34 18 38 15 36 11 M46 22 C44 18 48 15 46 11" stroke="#A7F3D0" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+      </svg>
+    </div>
+  );
+};
+
+/* Handcrafted 3D glossy compass illustration for 404 NotFoundPage */
+export const LostPageIllustration: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+  const ringId = `lpRing_${uid}`;
+  const needleId = `lpNeedle_${uid}`;
+
+  return (
+    <div className="relative w-24 h-24 mx-auto mb-3 select-none pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute inset-1 rounded-full blur-2xl opacity-60"
+        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.65), transparent 72%)' }}
+      />
+      <svg viewBox="0 0 96 96" className="relative z-10 w-full h-full overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={ringId} x1="12" y1="12" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#C084FC" />
+            <stop offset="55%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#3B1D8E" />
+          </linearGradient>
+          <linearGradient id={needleId} x1="36" y1="30" x2="60" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FCD34D" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
+        </defs>
+        <circle cx="48" cy="52" r="36" fill="#2E1065" opacity="0.5" />
+        <circle cx="48" cy="48" r="36" fill={`url(#${ringId})`} stroke="#E9D5FF" strokeOpacity="0.6" strokeWidth="2" />
+        <circle cx="48" cy="48" r="27" fill="#130D25" stroke="#A78BFA" strokeOpacity="0.35" strokeWidth="1.5" />
+        <path d="M48 25 V29 M48 67 V71 M25 48 H29 M67 48 H71" stroke="#C4B5FD" strokeWidth="2.5" strokeLinecap="round" />
+        <motion.g
+          animate={prefersReducedMotion ? undefined : { rotate: [-18, 22, -10, 12, -18] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '48px 48px' }}
+        >
+          <path d="M48 24 L56 48 L48 44 L40 48 Z" fill={`url(#${needleId})`} />
+          <path d="M48 72 L40 48 L48 52 L56 48 Z" fill="#EDE9FE" />
+          <circle cx="48" cy="48" r="4" fill="#FFFFFF" />
+        </motion.g>
+      </svg>
+    </div>
+  );
+};

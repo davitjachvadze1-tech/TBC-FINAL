@@ -165,8 +165,8 @@ function AppRoutes() {
       document.documentElement.style.overflow = '';
       removeTimer = window.setTimeout(() => {
         el.remove();
-      }, 420);
-    }, prefersReduced ? 80 : 620);
+      }, 360);
+    }, prefersReduced ? 60 : 380);
 
     return () => {
       window.clearTimeout(fadeTimer);

@@ -79,15 +79,16 @@ export function preloadAuthAndPortalsOnIdle(): void {
   if (idlePrefetchScheduled || typeof window === 'undefined') return;
   idlePrefetchScheduled = true;
 
-  const run = () => {
-    void loadAuthPage();
+  void loadAuthPage();
+
+  const runPortals = () => {
     preloadPortalByRole();
   };
 
   if ('requestIdleCallback' in window && typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 1500 });
+    window.requestIdleCallback(runPortals, { timeout: 250 });
   } else {
-    window.setTimeout(run, 700);
+    window.setTimeout(runPortals, 80);
   }
 }
 

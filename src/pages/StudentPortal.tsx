@@ -6,6 +6,7 @@ import { AppShell, NavItem } from '../components/AppShell';
 import {
   AllClearIllustration,
   KpiSparkCard,
+  Mini3DIcon,
   RestDayIllustration,
   SectionHeaderMotif,
   StudentReadingIllustration,
@@ -132,21 +133,24 @@ export const StudentPortal: React.FC = () => {
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
         <KpiSparkCard
           color="violet"
-          icon={<Clock className="w-5 h-5" />}
+          bareIcon
+          icon={<Mini3DIcon variant="sunclock" size="md" />}
           value={todayLessons.length}
           label="დღევანდელი გაკვეთილები"
           sublabel={DAYS_KA[selectedDay]}
         />
         <KpiSparkCard
           color="blue"
-          icon={<CalendarDays className="w-5 h-5" />}
+          bareIcon
+          icon={<Mini3DIcon variant="notebook" size="md" />}
           value={classLessons.length}
           label="კვირის გაკვეთილები"
           sublabel={`კლასი ${currentClass?.name ?? ''}`}
         />
         <KpiSparkCard
           color={substitutedLessons.length > 0 ? 'amber' : 'emerald'}
-          icon={<BellRing className="w-5 h-5" />}
+          bareIcon
+          icon={<Mini3DIcon variant={substitutedLessons.length > 0 ? 'notice' : 'bookmark'} size="md" />}
           value={substitutedLessons.length}
           label="ჩანაცვლებები"
           sublabel={substitutedLessons.length > 0 ? 'განახლებულია განრიგი' : 'ცვლილებები არ არის'}

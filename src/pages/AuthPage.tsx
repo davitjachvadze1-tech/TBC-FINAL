@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   ChevronRight,
   Clock,
   Eye,
@@ -11,15 +10,19 @@ import {
   Loader2,
   Lock,
   Mail,
+  Moon,
   Phone,
   ShieldCheck,
+  Sun,
   User,
   UserPlus,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
+  AuthRoleGlyph,
   BrandLogoMark,
-  RolePortalIcon,
+  ConstellationBackdrop,
+  Mini3DIcon,
   ShieldLockIllustration,
   TbcLogoLink,
 } from '../components/DesignPrimitives';
@@ -37,7 +40,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   initialMode = 'login',
   onBackLanding,
 }) => {
-  const { dataset, login, loginAsRole, registerParentOrStudent } = useApp();
+  const { dataset, theme, toggleTheme, login, loginAsRole, registerParentOrStudent } = useApp();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
 
   // Login state
@@ -161,31 +164,41 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   return (
     <div className="min-h-screen smart-canvas-bg relative overflow-x-clip flex flex-col justify-between py-6 sm:py-10 px-4 sm:px-6 text-[#140D2A] dark:text-[#F8F7FF]">
       <div className="pointer-events-none fixed inset-0 smart-canvas-grid" aria-hidden="true" />
+      <ConstellationBackdrop />
 
       <div className="relative z-10 max-w-5xl w-full mx-auto my-auto">
-        <div className="mb-5">
+        <div className="mb-5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBackLanding}
-            className="min-h-[40px] px-4 py-2 rounded-xl smart-btn-secondary inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-full smart-btn-secondary inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B5175] dark:text-[#A89EC4] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>მთავარ გვერდზე დაბრუნება</span>
           </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="h-10 w-10 rounded-full smart-btn-secondary inline-flex items-center justify-center text-[#5B5175] dark:text-[#C4B5FD] hover:text-[#140D2A] dark:hover:text-[#F8F7FF] cursor-pointer"
+            aria-label="თემის შეცვლა"
+            title="თემის შეცვლა"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
         </div>
 
-        {/* Premium 2-Column Glassmorphic Auth Card */}
+        {/* Architectural 2-Column Single-Elevation Auth Surface */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-3xl overflow-hidden border border-[#E1DAF2] dark:border-[#8B5CF6]/30 shadow-[0_24px_70px_rgba(33,19,61,0.12)] dark:shadow-[0_28px_80px_rgba(4,2,12,0.68)] grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#130D25]/92 backdrop-blur-xl"
+          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          className="rounded-3xl overflow-hidden border border-[#E1DAF2] dark:border-[#8B5CF6]/28 shadow-[0_24px_70px_rgba(33,19,61,0.1)] dark:shadow-[0_28px_80px_rgba(4,2,12,0.72)] grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#130D25]/94"
         >
           {/* Left: Login / Register Form */}
-          <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-center">
-            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2.5 sm:gap-3.5 mb-6">
+          <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-3 mb-4">
               <BrandLogoMark size="md" />
-              <div className="hidden sm:block h-8 w-px bg-[#E1DAF2] dark:bg-[#8B5CF6]/25 shrink-0" aria-hidden="true" />
               <div>
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#140D2A] dark:text-[#F8F7FF] leading-tight">
                   ჭკვიანი ცხრილი
@@ -195,6 +208,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 </p>
               </div>
             </div>
+            <div className="smart-horizon-bar w-16 mx-auto sm:mx-0 mb-6" aria-hidden="true" />
 
             {/* Mode Switcher */}
             <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#ECE8FA] dark:bg-[#090714] border border-[#E1DAF2] dark:border-[#8B5CF6]/25 mb-6">
@@ -300,7 +314,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full min-h-[48px] px-5 py-2.5 rounded-xl smart-btn-primary text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] px-5 py-2.5 rounded-full smart-btn-primary text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   {authBusy && !demoBusyRole ? (
                     <>
@@ -316,8 +330,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 </button>
               </form>
             ) : signupDone ? (
-              <div className="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-center space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-amber-400 mx-auto" />
+              <div className="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-center space-y-3 flex flex-col items-center">
+                <Mini3DIcon variant="mailcheck" size="md" />
                 <h2 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                   განაცხადი მიღებულია (მოლოდინის რეჟიმი)
                 </h2>
@@ -463,7 +477,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full min-h-[48px] px-5 py-2.5 rounded-xl smart-btn-primary text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] px-5 py-2.5 rounded-full smart-btn-primary text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <span>{authBusy ? 'იტვირთება...' : 'რეგისტრაციის გაგზავნა'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -472,32 +486,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             )}
           </div>
 
-          {/* Right: Glowing Purple Gradient Visual Block with Centered 3D Shield & Role Cards */}
-          <div className="lg:col-span-6 relative overflow-hidden p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 sm:gap-6 bg-gradient-to-br from-[#2B1466] via-[#1B0E40] to-[#0D0820] text-[#F8F7FF]">
-            {/* Ambient orbs */}
+          {/* Right: Cosmic Obsidian Orbital Role Selector */}
+          <div className="lg:col-span-6 relative overflow-hidden p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 bg-gradient-to-br from-[#21133D] via-[#150C2B] to-[#090714] text-[#F8F7FF]">
             <div
-              className="pointer-events-none absolute -top-20 -right-16 w-64 sm:w-72 h-64 sm:h-72 rounded-full blur-3xl opacity-45"
-              style={{ background: 'radial-gradient(circle, #A855F7, transparent 70%)' }}
+              className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#A855F7] to-transparent opacity-80"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute -bottom-24 -left-16 w-56 sm:w-64 h-56 sm:h-64 rounded-full blur-3xl opacity-35"
-              style={{ background: 'radial-gradient(circle, #6D28D9, transparent 70%)' }}
+              className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl opacity-40"
+              style={{ background: 'radial-gradient(circle, #8B5CF6, transparent 70%)' }}
               aria-hidden="true"
             />
 
             <div className="relative z-10 flex flex-col items-center text-center gap-3">
-              <ShieldLockIllustration className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32" />
+              <ShieldLockIllustration className="w-24 h-24 sm:w-28 sm:h-28" />
               <div className="space-y-1.5">
                 <div className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wide text-[#C4B5FD]">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>უსაფრთხო წვდომა</span>
+                  <span>როლური დემო წვდომა</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                  სწრაფი დემო შესვლა
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                  სწრაფი შესვლა პორტალში
                 </h2>
+                <div className="smart-horizon-bar w-16 mx-auto my-2" aria-hidden="true" />
                 <p className="text-xs sm:text-sm text-[#DDD6FE]/80 leading-relaxed max-w-sm mx-auto">
-                  აირჩიეთ როლი სისტემის შესამოწმებლად, ან შედით ელფოსტით (პაროლი:{' '}
+                  აირჩიეთ სასურველი როლი შესამოწმებლად, ან შედით ელფოსტით (პაროლი:{' '}
                   <span className="font-mono text-white font-semibold">skola2026</span>).
                 </p>
               </div>
@@ -512,13 +525,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </div>
             )}
 
-            <div className="relative z-10 space-y-2.5 sm:space-y-3">
+            <div className="relative z-10 divide-y divide-white/12 border-y border-white/12">
               <button
                 type="button"
                 disabled={authBusy}
                 data-testid="demo-login-admin"
                 onClick={() => void handleDemoLogin('admin')}
-                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-[#A855F7]/70 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'admin' ? (
@@ -526,7 +539,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       <Loader2 className="w-5 h-5 animate-spin" />
                     </div>
                   ) : (
-                    <RolePortalIcon role="admin" size="sm" />
+                    <AuthRoleGlyph role="admin" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -549,7 +562,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 disabled={authBusy}
                 data-testid="demo-login-teacher"
                 onClick={() => void handleDemoLogin('teacher')}
-                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-teal-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'teacher' ? (
@@ -557,7 +570,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       <Loader2 className="w-5 h-5 animate-spin" />
                     </div>
                   ) : (
-                    <RolePortalIcon role="teacher" size="sm" />
+                    <AuthRoleGlyph role="teacher" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -580,7 +593,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 disabled={authBusy}
                 data-testid="demo-login-student"
                 onClick={() => void handleDemoLogin('student_parent')}
-                className="w-full min-h-[64px] sm:min-h-[68px] px-3.5 sm:px-4 py-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/14 active:scale-[0.99] hover:border-amber-400/60 disabled:opacity-65 disabled:cursor-not-allowed transition-all flex items-center gap-3 sm:gap-3.5 text-left cursor-pointer group"
+                className="w-full py-3.5 px-2 sm:px-3 hover:bg-white/6 disabled:opacity-65 disabled:cursor-not-allowed transition-colors flex items-center gap-3.5 text-left cursor-pointer group"
               >
                 <div className="shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                   {demoBusyRole === 'student_parent' ? (
@@ -588,7 +601,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       <Loader2 className="w-5 h-5 animate-spin" />
                     </div>
                   ) : (
-                    <RolePortalIcon role="student_parent" size="sm" />
+                    <AuthRoleGlyph role="student_parent" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -607,9 +620,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </button>
             </div>
 
-            <div className="relative z-10 pt-4 border-t border-white/12 flex items-center justify-between gap-3 text-[11px] text-[#DDD6FE]/75">
+            <div className="relative z-10 flex items-center justify-between gap-3 text-[11px] text-[#DDD6FE]/70">
               <span>დაცული როლური ავტორიზაცია</span>
-              <span className="font-mono tabular-nums text-[#C4B5FD]">Smart Timetable 2026</span>
+              <span className="font-mono tabular-nums text-[#C4B5FD]">2026</span>
             </div>
           </div>
         </motion.div>

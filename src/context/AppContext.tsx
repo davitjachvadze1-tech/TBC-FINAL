@@ -104,6 +104,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const repository = useMemo(() => createTimetableRepository(), []);
   const [dataset, setDataset] = useState<TimetableDataset | null>(null);
   const datasetRef = useRef<TimetableDataset | null>(null);
+  const lastSyncAtRef = useRef<number>(0);
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [currentUser, setCurrentUser] = useState<Profile | null>(null);
@@ -150,6 +151,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         retries: 1,
       });
       if (mounted && apiRes.ok && apiRes.data?.dataset) {
+        lastSyncAtRef.current = Date.now();
         commitDataset(apiRes.data.dataset);
       }
     }
@@ -217,8 +219,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiFetch<{ token?: string; user?: Profile }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: normalizedEmail, password }),
-        timeoutMs: 45000,
-        retries: 2,
+        timeoutMs: 25000,
+        retries: 1,
       });
 
       if (!res.ok || !res.data?.token || !res.data?.user) {
@@ -232,11 +234,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       preloadPortalByRole(res.data.user.role);
       setAuthToken(res.data.token);
       setCurrentUser(res.data.user);
-      void apiFetch<{ dataset?: TimetableDataset }>('/api/timetable', { timeoutMs: 45000 }).then((refreshed) => {
-        if (refreshed.ok && refreshed.data?.dataset) {
-          commitDataset(refreshed.data.dataset);
-        }
-      });
+
+      // Avoid immediate redundant full-dataset refetch when bootstrap already synced recently
+      if (Date.now() - lastSyncAtRef.current > 30000) {
+        window.setTimeout(() => {
+          void apiFetch<{ dataset?: TimetableDataset }>('/api/timetable', { timeoutMs: 25000 }).then((refreshed) => {
+            if (refreshed.ok && refreshed.data?.dataset) {
+              lastSyncAtRef.current = Date.now();
+              commitDataset(refreshed.data.dataset);
+            }
+          });
+        }, 120);
+      }
+
       pushToast(`კეთილი იყოს თქვენი მობრძანება, ${res.data.user.full_name}!`, 'success');
       return { ok: true };
     },
@@ -849,40 +859,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     pushToast('დემო მონაცემები განულდა და საწყის მდგომარეობაზე დაბრუნდა.', 'success');
   }, [commitDataset, currentUser, pushToast, repository]);
 
-  const value: AppContextValue = {
-    dataset,
-    loading,
-    repoMode: repository.mode,
-    theme,
-    toggleTheme,
-    currentUser,
-    login,
-    loginAsRole,
-    registerParentOrStudent,
-    logout,
-    conflictsMap,
-    toasts,
-    pushToast,
-    moveLesson,
-    updateLessonDirect,
-    addLesson,
-    deleteLesson,
-    undoChange,
-    registerAbsenceAndPropose,
-    decideAbsence,
-    decideSubstitution,
-    approveProfile,
-    addClass,
-    deleteClass,
-    addRoom,
-    deleteRoom,
-    addSubject,
-    deleteSubject,
-    addTeacher,
-    deleteTeacher,
-    toggleTeacherAvailability,
-    resetDemoData,
-  };
+  const value = useMemo<AppContextValue>(
+    () => ({
+      dataset,
+      loading,
+      repoMode: repository.mode,
+      theme,
+      toggleTheme,
+      currentUser,
+      login,
+      loginAsRole,
+      registerParentOrStudent,
+      logout,
+      conflictsMap,
+      toasts,
+      pushToast,
+      moveLesson,
+      updateLessonDirect,
+      addLesson,
+      deleteLesson,
+      undoChange,
+      registerAbsenceAndPropose,
+      decideAbsence,
+      decideSubstitution,
+      approveProfile,
+      addClass,
+      deleteClass,
+      addRoom,
+      deleteRoom,
+      addSubject,
+      deleteSubject,
+      addTeacher,
+      deleteTeacher,
+      toggleTeacherAvailability,
+      resetDemoData,
+    }),
+    [
+      addClass,
+      addLesson,
+      addRoom,
+      addSubject,
+      addTeacher,
+      approveProfile,
+      conflictsMap,
+      currentUser,
+      dataset,
+      decideAbsence,
+      decideSubstitution,
+      deleteClass,
+      deleteLesson,
+      deleteRoom,
+      deleteSubject,
+      deleteTeacher,
+      loading,
+      login,
+      loginAsRole,
+      logout,
+      moveLesson,
+      pushToast,
+      registerAbsenceAndPropose,
+      registerParentOrStudent,
+      repository.mode,
+      resetDemoData,
+      theme,
+      toasts,
+      toggleTeacherAvailability,
+      toggleTheme,
+      undoChange,
+      updateLessonDirect,
+    ],
+  );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };

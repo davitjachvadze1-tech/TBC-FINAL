@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { BrandLogoMark, TbcLogoLink } from './DesignPrimitives';
+import { BrandLogoMark, ConstellationBackdrop, TbcLogoLink } from './DesignPrimitives';
 
 export interface NavItem {
   id: string;
@@ -159,9 +159,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-dvh w-full max-w-full smart-canvas-bg relative flex flex-col md:flex-row overflow-x-clip overscroll-x-none text-[#140D2A] dark:text-[#F8F7FF]">
       <div className="pointer-events-none fixed inset-0 smart-canvas-grid no-print" aria-hidden="true" />
+      <ConstellationBackdrop />
 
-      {/* Desktop & Tablet Glassmorphic Sidebar */}
-      <aside className="hidden md:flex md:w-[260px] shrink-0 flex-col justify-between saas-sidebar p-4 relative z-30 md:sticky md:top-0 md:h-screen no-print">
+      {/* Desktop & Tablet Architectural Sidebar */}
+      <aside className="hidden md:flex md:w-[264px] shrink-0 flex-col justify-between saas-sidebar p-4 relative z-30 md:sticky md:top-0 md:h-screen no-print">
+        <div
+          className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#8B5CF6] via-[#A855F7] to-transparent opacity-80"
+          aria-hidden="true"
+        />
         <div className="flex flex-col min-h-0 flex-1 space-y-6">
           {/* Brand Header */}
           <div className="flex items-center gap-3 px-2 pt-2 pb-4 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/18">
@@ -199,10 +204,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </span>
                   {item.badgeCount && item.badgeCount > 0 ? (
                     <span
-                      className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono font-bold tabular-nums flex items-center justify-center ${
-                        isActive
-                          ? 'bg-white/25 text-white'
-                          : 'bg-[#8B5CF6]/20 text-[#7C3AED] dark:text-[#DDD6FE] border border-[#8B5CF6]/35'
+                      className={`text-xs font-mono font-bold tabular-nums shrink-0 ${
+                        isActive ? 'text-white' : 'text-[#7C3AED] dark:text-[#C4B5FD]'
                       }`}
                     >
                       {item.badgeCount}
@@ -261,7 +264,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               }}
               placeholder="მოძებნე კლასი, მასწავლებელი, საგანი, ოთახი..."
               aria-label="სწრაფი ძებნა"
-              className="w-full h-10 pl-10 pr-4 rounded-xl school-input text-sm placeholder:text-[#5B5175]/65 dark:placeholder:text-[#A89EC4]/60"
+              className="w-full h-10 pl-10 pr-4 rounded-full school-input text-sm placeholder:text-[#5B5175]/65 dark:placeholder:text-[#A89EC4]/60"
             />
             <AnimatePresence>
               {searchFocused && searchQuery.trim().length > 0 && (

@@ -50,13 +50,18 @@ import { useApp, AccentColor } from '../context/AppContext';
 import { AppShell, NavItem } from '../components/AppShell';
 import {
   AnimatedGearsIllustration,
-  BooksCapIllustration,
+  BroadcastMegaphoneIllustration,
   ClassroomsIllustration,
   DashboardBannerArt,
+  FamilyPortalIllustration,
   GlossyIconBadge,
   KpiSparkCard,
+  Mini3DIcon,
+  RoomsBlueprintIllustration,
   SectionHeaderMotif,
   SubjectGlyph,
+  SubjectsPaletteIllustration,
+  WorkflowStepIcon,
 } from '../components/DesignPrimitives';
 import { TimetableGrid } from '../components/TimetableGrid';
 import { GeorgianAssistantChat } from '../components/GeorgianAssistantChat';
@@ -475,7 +480,8 @@ export const AdminWorkspace: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiSparkCard
               color="violet"
-              icon={<CalendarDays className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="calendar" size="md" />}
               value={activeLessonsCount}
               label="კვირეული გაკვეთილები"
               sublabel={`${dataset.classes.length} კლასი · ${dataset.rooms.length} ოთახი`}
@@ -485,7 +491,8 @@ export const AdminWorkspace: React.FC = () => {
             />
             <KpiSparkCard
               color="amber"
-              icon={<RefreshCw className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="swap" size="md" />}
               value={Object.keys(groupedPendingSubs).length}
               label="მოლოდინში ჩანაცვლება"
               sublabel={`${pendingSubs.length} ვარიანტი დასამტკიცებლად`}
@@ -495,7 +502,8 @@ export const AdminWorkspace: React.FC = () => {
             />
             <KpiSparkCard
               color="blue"
-              icon={<GraduationCap className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="teacher" size="md" />}
               value={dataset.teachers.length}
               label="მასწავლებლები"
               sublabel={`${studentProfiles.length} მოსწავლე/მშობელი`}
@@ -505,13 +513,8 @@ export const AdminWorkspace: React.FC = () => {
             />
             <KpiSparkCard
               color={conflictCount > 0 ? 'rose' : 'emerald'}
-              icon={
-                conflictCount > 0 ? (
-                  <AlertTriangle className="w-5 h-5" />
-                ) : (
-                  <CheckCircle2 className="w-5 h-5" />
-                )
-              }
+              bareIcon
+              icon={<Mini3DIcon variant={conflictCount > 0 ? 'alert' : 'check'} size="md" />}
               value={conflictCount}
               label="ცხრილის კონფლიქტები"
               sublabel={conflictCount === 0 ? 'გადაფარვები არ არის' : 'საჭიროებს კორექტირებას'}
@@ -526,9 +529,7 @@ export const AdminWorkspace: React.FC = () => {
             <div className="lg:col-span-7 smart-card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-3">
-                  <GlossyIconBadge color="violet" size="sm">
-                    <BarChart3 className="w-4 h-4" />
-                  </GlossyIconBadge>
+                  <Mini3DIcon variant="chart" size="sm" />
                   <div>
                     <h3 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                       მასწავლებელთა კვირეული დატვირთვა
@@ -575,9 +576,7 @@ export const AdminWorkspace: React.FC = () => {
 
             <div className="lg:col-span-5 smart-card p-5 sm:p-6 flex flex-col">
               <div className="flex items-center gap-3 mb-4">
-                <GlossyIconBadge color="blue" size="sm">
-                  <Users className="w-4 h-4" />
-                </GlossyIconBadge>
+                <Mini3DIcon variant="donut" size="sm" />
                 <div>
                   <h3 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                     კლასების განაწილება
@@ -643,9 +642,7 @@ export const AdminWorkspace: React.FC = () => {
             <div className="lg:col-span-7 smart-card p-5 sm:p-6 flex flex-col">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <GlossyIconBadge color="cyan" size="sm">
-                    <History className="w-4 h-4" />
-                  </GlossyIconBadge>
+                  <Mini3DIcon variant="history" size="sm" />
                   <div>
                     <h3 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                       ბოლო აქტივობა
@@ -811,18 +808,21 @@ export const AdminWorkspace: React.FC = () => {
       {/* 3. ABSENCES & AI SUBSTITUTIONS */}
       {activeTab === 'substitutions' && (
         <div className="space-y-6">
-          <SectionHeaderMotif
-            eyebrow="ავტომატური განაწილება"
-            title="გაცდენები და ჩანაცვლებები"
-            subtitle="დაარეგისტრირეთ მასწავლებლის გაცდენა და დაამტკიცეთ ოპტიმალური შემცვლელი"
-          />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <SectionHeaderMotif
+              eyebrow="ავტომატური განაწილება"
+              title="გაცდენები და ჩანაცვლებები"
+              subtitle="დაარეგისტრირეთ მასწავლებლის გაცდენა და დაამტკიცეთ ოპტიმალური შემცვლელი"
+            />
+            <div className="hidden sm:block shrink-0">
+              <WorkflowStepIcon variant="match" size="md" />
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form onSubmit={handleAbsenceSubmit} className="lg:col-span-5 smart-card p-6 space-y-4">
               <div className="flex items-center gap-3">
-                <GlossyIconBadge color="amber" size="sm">
-                  <UserCheck className="w-4 h-4" />
-                </GlossyIconBadge>
+                <WorkflowStepIcon variant="absence" size="sm" />
                 <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                   გაცდენის რეგისტრაცია
                 </h3>
@@ -1114,28 +1114,34 @@ export const AdminWorkspace: React.FC = () => {
       {/* 4. STUDENTS & PARENTS (NEW DEDICATED TAB) */}
       {activeTab === 'students' && (
         <div className="space-y-6">
-          <SectionHeaderMotif
-            eyebrow="ანგარიშები"
-            title="მოსწავლეები და მშობლები"
-            subtitle="დარეგისტრირებული ანგარიშების მოძებნა, გაფილტვრა და დადასტურება"
-          />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <SectionHeaderMotif
+              eyebrow="ანგარიშები"
+              title="მოსწავლეები და მშობლები"
+              subtitle="დარეგისტრირებული ანგარიშების მოძებნა, გაფილტვრა და დადასტურება"
+            />
+            <FamilyPortalIllustration />
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <KpiSparkCard
               color="violet"
-              icon={<Users className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="idcard" size="md" />}
               value={studentProfiles.length}
               label="სულ რეგისტრირებული"
             />
             <KpiSparkCard
               color="emerald"
-              icon={<CheckCircle2 className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="verified" size="md" />}
               value={studentProfiles.filter((p) => p.approved).length}
               label="დადასტურებული ანგარიში"
             />
             <KpiSparkCard
               color="amber"
-              icon={<UserPlus className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="userplus" size="md" />}
               value={studentProfiles.filter((p) => !p.approved).length}
               label="მოლოდინში"
             />
@@ -1588,7 +1594,7 @@ export const AdminWorkspace: React.FC = () => {
               title="საგნები"
               subtitle="მძიმე საგნების მონიშვნა და სასწავლო დატვირთვის წესები"
             />
-            <BooksCapIllustration className="hidden sm:block" />
+            <SubjectsPaletteIllustration />
           </div>
 
           <form
@@ -1689,11 +1695,14 @@ export const AdminWorkspace: React.FC = () => {
       {/* 8. ROOMS */}
       {activeTab === 'rooms' && (
         <div className="space-y-6">
-          <SectionHeaderMotif
-            eyebrow="ინფრასტრუქტურა"
-            title="ოთახები"
-            subtitle="კორპუსების, სართულებისა და ლაბორატორიების ფონდი"
-          />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <SectionHeaderMotif
+              eyebrow="ინფრასტრუქტურა"
+              title="ოთახები"
+              subtitle="კორპუსების, სართულებისა და ლაბორატორიების ფონდი"
+            />
+            <RoomsBlueprintIllustration />
+          </div>
 
           <form
             onSubmit={async (e) => {
@@ -1971,17 +1980,18 @@ export const AdminWorkspace: React.FC = () => {
       {/* 10. NOTIFICATIONS CENTER */}
       {activeTab === 'notifications' && (
         <div className="space-y-6">
-          <SectionHeaderMotif
-            eyebrow="კომუნიკაცია"
-            title="შეტყობინებების ცენტრი"
-            subtitle="SMS, Push და WhatsApp არხებით გაგზავნილი შეტყობინებები"
-          />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <SectionHeaderMotif
+              eyebrow="კომუნიკაცია"
+              title="შეტყობინებების ცენტრი"
+              subtitle="SMS, Push და WhatsApp არხებით გაგზავნილი შეტყობინებები"
+            />
+            <BroadcastMegaphoneIllustration />
+          </div>
 
           <form onSubmit={handleManualBroadcast} className="smart-card p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <GlossyIconBadge color="violet" size="sm">
-                <Send className="w-4 h-4" />
-              </GlossyIconBadge>
+              <Mini3DIcon variant="send" size="sm" />
               <h3 className="text-base font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                 სასწრაფო შეტყობინების გაგზავნა
               </h3>
@@ -2086,9 +2096,7 @@ export const AdminWorkspace: React.FC = () => {
 
           <div className="smart-card p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <GlossyIconBadge color="amber" size="sm">
-                <ShieldCheck className="w-4 h-4" />
-              </GlossyIconBadge>
+              <Mini3DIcon variant="shield" size="sm" />
               <h3 className="text-lg font-bold text-[#140D2A] dark:text-[#F8F7FF]">
                 მოლოდინში მყოფი ანგარიშები
               </h3>

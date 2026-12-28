@@ -113,19 +113,16 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({ onOpenAdmin })
     : undefined;
 
   return (
-    <div className="rounded-3xl bg-white dark:bg-[#130D25]/92 border border-[#E1DAF2] dark:border-[#8B5CF6]/28 shadow-[0_18px_54px_rgba(139,92,246,0.1)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.55)] overflow-hidden backdrop-blur-md">
+    <div className="smart-card overflow-hidden">
       {/* Top Workspace Bar */}
-      <div className="px-4 sm:px-6 py-3.5 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-[#F5F3FC] dark:bg-[#1A1033]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-4 border-b border-[#E1DAF2] dark:border-[#8B5CF6]/20 bg-[#FAF8FF] dark:bg-[#130D25]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-          </div>
-          <div className="h-4 w-px bg-[#E1DAF2] dark:bg-[#8B5CF6]/25 shrink-0" aria-hidden="true" />
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#140D2A] dark:text-[#F8F7FF] truncate">
-            <CalendarDays className="w-4 h-4 text-[#8B5CF6] dark:text-[#A855F7] shrink-0" />
-            <span className="truncate">ინტერაქტიული ცხრილის დემო ხედვა</span>
+          <CalendarDays className="w-4 h-4 text-[#8B5CF6] dark:text-[#C4B5FD] shrink-0" />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#140D2A] dark:text-[#F8F7FF] truncate">
+            <span className="truncate">კლასების კვირის განრიგი</span>
+            <span className="text-[#5B5175] dark:text-[#A89EC4] font-normal hidden sm:inline">
+              · ინტერაქტიული ხედვა
+            </span>
           </div>
         </div>
 

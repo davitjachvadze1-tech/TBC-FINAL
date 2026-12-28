@@ -14,7 +14,13 @@ import {
 import { DAYS_KA, DAYS_SHORT_KA, PERIOD_TIMES, ROMAN_PERIODS } from '../data/seedData';
 import { useApp } from '../context/AppContext';
 import { AppShell, NavItem } from '../components/AppShell';
-import { AllClearIllustration, BooksCapIllustration, KpiSparkCard, SectionHeaderMotif } from '../components/DesignPrimitives';
+import {
+  BooksCapIllustration,
+  KpiSparkCard,
+  Mini3DIcon,
+  SectionHeaderMotif,
+  TeacherCalmIllustration,
+} from '../components/DesignPrimitives';
 import {
   buildGoogleCalendarAddUrl,
   downloadTeacherICS,
@@ -161,21 +167,24 @@ export const TeacherPortal: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <KpiSparkCard
               color="violet"
-              icon={<Clock className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="hourglass" size="md" />}
               value={myLessons.length}
               label="ჩემი საათები კვირაში"
               sublabel={`მაქსიმალური ლიმიტი: ${teacher.max_hours_per_week} სთ`}
             />
             <KpiSparkCard
               color="blue"
-              icon={<Users className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant="chalkboard" size="md" />}
               value={distinctClasses}
               label="აქტიური კლასები"
               sublabel={teacher.building_id}
             />
             <KpiSparkCard
               color={incomingRequests.length > 0 ? 'amber' : 'emerald'}
-              icon={<Send className="w-5 h-5" />}
+              bareIcon
+              icon={<Mini3DIcon variant={incomingRequests.length > 0 ? 'inbox' : 'stamped'} size="md" />}
               value={incomingRequests.length}
               label="შემოსული მოთხოვნები"
               sublabel={incomingRequests.length > 0 ? 'საჭიროებს პასუხს' : 'ყველაფერი განხილულია'}
@@ -366,7 +375,7 @@ export const TeacherPortal: React.FC = () => {
 
               {incomingRequests.length === 0 ? (
                 <div className="py-8 text-center text-sm text-[#5B5175] dark:text-[#A89EC4]">
-                  <AllClearIllustration />
+                  <TeacherCalmIllustration />
                   <p>ამ ეტაპზე ჩანაცვლების ახალი მოთხოვნა არ არის.</p>
                 </div>
               ) : (

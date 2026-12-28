@@ -3,10 +3,11 @@
 
 @layer base {
   :root {
-    --font-sans: 'Noto Sans Georgian', 'FiraGO', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Noto Sans Georgian', 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-display: 'Noto Sans Georgian', 'Outfit', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Refined Light Mode Counterpart */
+    /* Preserved Light Mode Counterpart */
     --bg-primary: #F5F3FC;
     --bg-secondary: #ECE8FA;
     --bg-card: #FFFFFF;
@@ -20,7 +21,7 @@
   }
 
   html.dark {
-    /* Exact 2026 Premium Dark SaaS Palette */
+    /* Preserved Signature Obsidian & Violet Palette */
     --bg-primary: #090714;
     --bg-secondary: #130D25;
     --bg-card: #181130;
@@ -30,7 +31,7 @@
     --accent-secondary: #A855F7;
     --text-primary: #F8F7FF;
     --text-secondary: #A89EC4;
-    --border-subtle: rgba(139, 92, 246, 0.22);
+    --border-subtle: rgba(139, 92, 246, 0.2);
     --border-strong: rgba(168, 85, 247, 0.42);
   }
 
@@ -52,7 +53,6 @@
     color: var(--text-primary);
   }
 
-  /* Subtle dark scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -61,7 +61,7 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(139, 92, 246, 0.28);
+    background: rgba(139, 92, 246, 0.26);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -69,72 +69,96 @@
   }
 }
 
-/* Deep cosmic obsidian & violet ambient canvas */
+/* Deep cosmic obsidian & atmospheric violet horizon canvas */
 .smart-canvas-bg {
   position: relative;
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(ellipse 75% 45% at 20% -10%, rgba(124, 58, 237, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(168, 85, 247, 0.06), transparent 65%);
+    radial-gradient(ellipse 68% 48% at 78% 18%, rgba(124, 58, 237, 0.08), transparent 65%),
+    radial-gradient(ellipse 52% 40% at 12% 10%, rgba(168, 85, 247, 0.06), transparent 60%);
 }
 
 html.dark .smart-canvas-bg {
   background-color: #090714;
   background-image:
-    radial-gradient(ellipse 72% 48% at 15% -12%, rgba(139, 92, 246, 0.2), transparent 60%),
-    radial-gradient(ellipse 56% 42% at 88% 8%, rgba(168, 85, 247, 0.14), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(33, 19, 61, 0.65), transparent 65%);
+    radial-gradient(ellipse 72% 58% at 82% 24%, rgba(139, 92, 246, 0.22), transparent 64%),
+    radial-gradient(ellipse 50% 44% at 14% 12%, rgba(33, 19, 61, 0.65), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(33, 19, 61, 0.55), transparent 68%);
 }
 
-/* Delicate architectural grid overlay */
+/* Minimal hairline coordinate grid */
 .smart-canvas-grid {
   background-image:
-    linear-gradient(to right, rgba(124, 58, 237, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(124, 58, 237, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
+    linear-gradient(to right, rgba(124, 58, 237, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.035) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 92%);
 }
 
 html.dark .smart-canvas-grid {
   background-image:
-    linear-gradient(to right, rgba(168, 85, 247, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(168, 85, 247, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 85, 247, 0.038) 1px, transparent 1px);
+  background-size: 80px 80px;
 }
 
-/* Premium Glassmorphism Surface Card */
+/* Signature horizontal luminous rule inspired by cosmic horizon line */
+.smart-horizon-bar {
+  height: 2px;
+  background: linear-gradient(90deg, #7C3AED 0%, #A855F7 48%, rgba(168, 85, 247, 0) 100%);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+}
+
+html.dark .smart-horizon-bar {
+  background: linear-gradient(90deg, #A855F7 0%, #C4B5FD 45%, rgba(139, 92, 246, 0) 100%);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
+}
+
+/* Architectural Single-Elevation Surface */
 .smart-card {
-  border-radius: 18px;
+  border-radius: 16px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 2px 6px rgba(19, 13, 37, 0.04), 0 12px 30px rgba(33, 19, 61, 0.05);
-  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(19, 13, 37, 0.03);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.dark .smart-card {
-  background: linear-gradient(160deg, rgba(31, 18, 56, 0.92) 0%, rgba(17, 11, 34, 0.96) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(248, 247, 255, 0.06),
-    0 12px 28px rgba(4, 2, 12, 0.42);
+  background: linear-gradient(165deg, rgba(24, 17, 48, 0.94) 0%, rgba(13, 9, 28, 0.97) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow: inset 0 1px 0 rgba(248, 247, 255, 0.05);
 }
 
 html.dark .smart-card-hover:hover {
   border-color: rgba(168, 85, 247, 0.48);
-  box-shadow:
-    inset 0 1px 0 rgba(248, 247, 255, 0.09),
-    0 16px 36px rgba(139, 92, 246, 0.14),
-    0 12px 28px rgba(4, 2, 12, 0.52);
   transform: translateY(-2px);
 }
 
 .smart-card-hover:hover {
-  border-color: rgba(124, 58, 237, 0.45);
+  border-color: rgba(124, 58, 237, 0.42);
   transform: translateY(-2px);
+}
+
+/* Floating Architectural Navbar Capsule */
+.smart-floating-nav {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #E1DAF2;
+  box-shadow: 0 10px 30px rgba(20, 13, 42, 0.07);
+}
+
+html.dark .smart-floating-nav {
+  background: linear-gradient(135deg, rgba(22, 15, 45, 0.82) 0%, rgba(12, 9, 28, 0.88) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 247, 255, 0.07),
+    0 16px 40px rgba(4, 2, 12, 0.48);
 }
 
 /* Elevated secondary inset surface */
@@ -143,40 +167,39 @@ html.dark .smart-card-hover:hover {
   border: 1px solid var(--border-subtle);
 }
 
-/* Glass Sidebar & Topbar */
+/* Workspace Sidebar & Sticky Header */
 .saas-sidebar {
   background-color: #FFFFFF;
   border-right: 1px solid #E1DAF2;
 }
 
 html.dark .saas-sidebar {
-  background: linear-gradient(180deg, rgba(19, 13, 37, 0.98) 0%, rgba(9, 7, 20, 0.99) 100%);
+  background: linear-gradient(180deg, rgba(16, 11, 34, 0.99) 0%, rgba(9, 7, 20, 1) 100%);
   border-right: 1px solid rgba(139, 92, 246, 0.18);
-  box-shadow: 6px 0 28px rgba(4, 2, 12, 0.42);
 }
 
 .saas-topbar {
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid #E1DAF2;
 }
 
 html.dark .saas-topbar {
   background-color: rgba(9, 7, 20, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(139, 92, 246, 0.16);
 }
 
-/* Signature Primary Gradient Button */
+/* Primary Pill & Action Button */
 .smart-btn-primary {
   background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
   color: #F8F7FF;
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 8px 24px rgba(139, 92, 246, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 24px rgba(139, 92, 246, 0.32);
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
               filter 160ms cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -185,8 +208,8 @@ html.dark .saas-topbar {
 .smart-btn-primary:hover:not(:disabled) {
   filter: brightness(1.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 10px 30px rgba(168, 85, 247, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 30px rgba(168, 85, 247, 0.44);
 }
 
 .smart-btn-primary:active:not(:disabled) {
@@ -224,7 +247,7 @@ html.dark .saas-topbar {
 
 html.dark .school-input {
   background-color: rgba(9, 7, 20, 0.72);
-  border: 1px solid rgba(139, 92, 246, 0.28);
+  border: 1px solid rgba(139, 92, 246, 0.26);
   color: #F8F7FF;
 }
 
@@ -243,29 +266,21 @@ html.dark .school-input:focus {
 }
 
 html.dark .smart-gradient-text {
-  background: linear-gradient(95deg, #DDD6FE 0%, #A855F7 52%, #8B5CF6 100%);
+  background: linear-gradient(95deg, #DDD6FE 0%, #A855F7 55%, #8B5CF6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Soft floating animation for 3D visual assets */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
 
 .animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
+  animation: floatSlow 6.5s ease-in-out infinite;
 }
 
-/* Seamless radial mask for dark 3D illustrations */
-.hero-3d-blend {
-  mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 56%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 56%, transparent 98%);
-}
-
-/* Subtle section hairline divider */
 .smart-divider {
   border-color: var(--border-subtle);
 }
@@ -274,27 +289,27 @@ html.dark .smart-gradient-text {
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined bottom accent borders for Bento & Portal cards */
+/* Subtle bottom hairline accent hints (kept consistent for portal sub-cards) */
 .card-accent-indigo {
-  border-bottom: 2px solid rgba(139, 92, 246, 0.7);
+  border-color: rgba(139, 92, 246, 0.34);
 }
 .card-accent-blue {
-  border-bottom: 2px solid rgba(59, 130, 246, 0.65);
+  border-color: rgba(59, 130, 246, 0.32);
 }
 .card-accent-emerald {
-  border-bottom: 2px solid rgba(16, 185, 129, 0.65);
+  border-color: rgba(16, 185, 129, 0.32);
 }
 .card-accent-amber {
-  border-bottom: 2px solid rgba(245, 158, 11, 0.65);
+  border-color: rgba(245, 158, 11, 0.32);
 }
 .card-accent-coral {
-  border-bottom: 2px solid rgba(244, 63, 94, 0.6);
+  border-color: rgba(244, 63, 94, 0.32);
 }
 .card-accent-cyan {
-  border-bottom: 2px solid rgba(6, 182, 212, 0.65);
+  border-color: rgba(6, 182, 212, 0.32);
 }
 .card-accent-violet {
-  border-bottom: 2px solid rgba(168, 85, 247, 0.72);
+  border-color: rgba(168, 85, 247, 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {

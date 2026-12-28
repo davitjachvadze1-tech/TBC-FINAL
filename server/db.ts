@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { createSeedData } from '../src/data/seedData.ts';
@@ -44,6 +45,23 @@ const DEMO_SEED_PASS =
 let activeMode: DbMode = 'memory';
 let memoryDataset: TimetableDataset | null = null;
 let memoryUsers: Map<string, StoredUser> = new Map();
+
+// Ephemeral HMAC cache speeds up repeated bcrypt verifications on low-CPU containers without storing plaintext
+const VERIFY_CACHE_SECRET = crypto.randomBytes(32);
+const VERIFY_CACHE_TTL_MS = 15 * 60 * 1000;
+const VERIFY_CACHE_MAX_SIZE = 500;
+const verifiedCredentialCache = new Map<string, number>();
+
+function makeCredentialCacheKey(plain: string, hash: string): string {
+  return crypto
+    .createHmac('sha256', VERIFY_CACHE_SECRET)
+    .update(`${hash}\0${plain}`)
+    .digest('hex');
+}
+
+function clearVerifiedCredentialCache(): void {
+  verifiedCredentialCache.clear();
+}
 
 function stripMongoFields<T extends Record<string, unknown>>(doc: T): T {
   const copy = { ...doc };
@@ -144,6 +162,7 @@ async function seedMongoDatabase(seed: TimetableDataset, demoHash: string): Prom
 }
 
 export async function resetDatabaseToSeed(): Promise<TimetableDataset> {
+  clearVerifiedCredentialCache();
   const seed = createSeedData();
   const demoHash = await bcrypt.hash(DEMO_SEED_PASS, SALT_ROUNDS);
 
@@ -230,7 +249,25 @@ export async function createUserAccount(params: {
 }
 
 export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(plain, hash);
+  const now = Date.now();
+  const cacheKey = makeCredentialCacheKey(plain, hash);
+  const cachedExpiry = verifiedCredentialCache.get(cacheKey);
+  if (cachedExpiry !== undefined) {
+    if (cachedExpiry > now) {
+      return true;
+    }
+    verifiedCredentialCache.delete(cacheKey);
+  }
+
+  const matched = await bcrypt.compare(plain, hash);
+  if (matched) {
+    if (verifiedCredentialCache.size >= VERIFY_CACHE_MAX_SIZE) {
+      const oldestKey = verifiedCredentialCache.keys().next().value;
+      if (oldestKey !== undefined) verifiedCredentialCache.delete(oldestKey);
+    }
+    verifiedCredentialCache.set(cacheKey, now + VERIFY_CACHE_TTL_MS);
+  }
+  return matched;
 }
 
 export async function getFullDataset(): Promise<TimetableDataset> {
@@ -354,6 +391,7 @@ export async function deleteLessonRecord(id: string): Promise<boolean> {
 }
 
 export async function replaceFullDataset(next: TimetableDataset): Promise<void> {
+  clearVerifiedCredentialCache();
   if (activeMode === 'mongodb') {
     const existingUsers = await UserModel.find().select('+passwordHash').lean();
     const hashMap = new Map<string, string>();
