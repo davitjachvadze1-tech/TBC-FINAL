@@ -702,10 +702,10 @@ async function startServer() {
   const mode = await initDatabase();
   const isProd = process.env.NODE_ENV === 'production';
 
-  const mediaAssetsDir = path.resolve(__dirname, 'public/assets/aistudio');
+  const mediaAssetsDir = path.resolve(__dirname, 'public/assets/media');
   if (fs.existsSync(mediaAssetsDir)) {
     app.use(
-      '/assets/aistudio',
+      '/assets/media',
       express.static(mediaAssetsDir, {
         acceptRanges: true,
         maxAge: '7d',

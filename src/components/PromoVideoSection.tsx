@@ -7,8 +7,8 @@ import {
 } from 'lucide-react';
 import { SectionHeaderMotif } from './DesignPrimitives';
 
-const VIDEO_SRC = '/assets/aistudio/smart_timetable_ad_voiceover_web.mp4';
-const POSTER_SRC = '/assets/aistudio/smart_timetable_ad_poster.jpg';
+const VIDEO_SRC = '/assets/media/smart-timetable-promo.mp4';
+const POSTER_SRC = '/assets/media/smart-timetable-poster.jpg';
 
 interface VideoChapter {
   time: number;
@@ -68,7 +68,9 @@ export const PromoVideoSection: React.FC = () => {
   const activeChapterRef = useRef<number>(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [preloadMode, setPreloadMode] = useState<'none' | 'metadata'>('none');
 
@@ -137,13 +139,29 @@ export const PromoVideoSection: React.FC = () => {
     }
   };
 
+  const playVideoSafely = (video: HTMLVideoElement, preferredMuted: boolean) => {
+    setVideoError(false);
+    video.muted = preferredMuted;
+    const p = video.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch((err: unknown) => {
+        const name = (err as { name?: string } | null)?.name;
+        if (name === 'NotAllowedError' && !preferredMuted) {
+          video.muted = true;
+          setIsMuted(true);
+          video.play().catch(() => {});
+        } else if (name !== 'AbortError') {
+          setVideoError(true);
+        }
+      });
+    }
+  };
+
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.muted = isMuted;
-      const p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      playVideoSafely(video, isMuted);
     } else {
       video.pause();
     }
@@ -156,19 +174,17 @@ export const PromoVideoSection: React.FC = () => {
     video.muted = nextMuted;
     setIsMuted(nextMuted);
     if (!nextMuted && video.paused) {
-      const p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      playVideoSafely(video, false);
     }
   };
 
   const handleSeekToChapter = (time: number) => {
     const video = videoRef.current;
     if (!video) return;
+    setPreloadMode('metadata');
     video.currentTime = time;
     syncUiRefs(time);
-    video.muted = isMuted;
-    const p = video.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    playVideoSafely(video, isMuted);
   };
 
   const handleScrub = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -209,7 +225,6 @@ export const PromoVideoSection: React.FC = () => {
             <div className="relative aspect-[9/16] w-full rounded-[22px] sm:rounded-[24px] overflow-hidden bg-[#090714]">
               <video
                 ref={videoRef}
-                src={VIDEO_SRC}
                 poster={POSTER_SRC}
                 playsInline
                 disablePictureInPicture
@@ -217,8 +232,13 @@ export const PromoVideoSection: React.FC = () => {
                 muted={isMuted}
                 preload={preloadMode}
                 onClick={togglePlay}
-                onPlay={() => setIsPlaying(true)}
+                onPlay={() => {
+                  setIsPlaying(true);
+                  setHasStarted(true);
+                  setVideoError(false);
+                }}
                 onPause={() => setIsPlaying(false)}
+                onError={() => setVideoError(true)}
                 onLoadedMetadata={(e) => {
                   const dur = e.currentTarget.duration;
                   if (Number.isFinite(dur) && dur > 0) {
@@ -231,29 +251,52 @@ export const PromoVideoSection: React.FC = () => {
                 }}
                 onTimeUpdate={(e) => syncUiRefs(e.currentTarget.currentTime)}
                 aria-label="ჭკვიანი ცხრილის გახმოვანებული ვიდეო პრეზენტაცია"
-                className="w-full h-full object-cover cursor-pointer block transform-gpu"
-              />
+                className="w-full h-full object-cover cursor-pointer block"
+              >
+                <source src={VIDEO_SRC} type="video/mp4" onError={() => setVideoError(true)} />
+              </video>
+
+              {/* Guaranteed visible poster layer prior to first playback frame */}
+              {!hasStarted && (
+                <img
+                  src={POSTER_SRC}
+                  alt="ჭკვიანი ცხრილის პრეზენტაცია"
+                  loading="eager"
+                  decoding="async"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                />
+              )}
 
               {/* Centered Play overlay when paused */}
               {!isPlaying && (
                 <button
                   type="button"
-                  onClick={togglePlay}
+                  onClick={() => {
+                    if (videoError && videoRef.current) {
+                      videoRef.current.load();
+                    }
+                    togglePlay();
+                  }}
                   aria-label="ვიდეოს ხმით ჩართვა"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/28 hover:bg-black/36 transition-colors cursor-pointer touch-manipulation"
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/28 hover:bg-black/36 transition-colors cursor-pointer touch-manipulation"
                 >
                   <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#A855F7] to-[#6D28D9] text-white shadow-[0_10px_28px_rgba(139,92,246,0.58)] flex items-center justify-center border border-white/30">
                     <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" />
                   </span>
                   <span className="px-3.5 py-1.5 rounded-full bg-[#090714]/82 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5">
                     <Volume2 className="w-3.5 h-3.5 text-[#C4B5FD]" />
-                    <span>ხმით ჩართვა</span>
+                    <span>{videoError ? 'თავიდან ცდა' : 'ხმით ჩართვა'}</span>
                   </span>
+                  {videoError && (
+                    <span className="px-3 py-1 rounded-lg bg-[#090714]/90 border border-rose-400/35 text-rose-200 text-[11px] font-medium">
+                      ვიდეო ვერ ჩაიტვირთა, სცადეთ თავიდან
+                    </span>
+                  )}
                 </button>
               )}
 
               {/* Compact Bottom Controls Overlay (no backdrop-blur over live video!) */}
-              <div className="absolute inset-x-0 bottom-0 z-10 px-2.5 sm:px-3 pt-7 pb-2.5 sm:pb-3 bg-gradient-to-t from-[#090714]/94 via-[#090714]/60 to-transparent space-y-1.5">
+              <div className="absolute inset-x-0 bottom-0 z-20 px-2.5 sm:px-3 pt-7 pb-2.5 sm:pb-3 bg-gradient-to-t from-[#090714]/94 via-[#090714]/60 to-transparent space-y-1.5">
                 <div
                   ref={sliderRef}
                   role="slider"
